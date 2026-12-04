@@ -1,0 +1,13 @@
+{
+  "name": "wdm-workspace",
+  "private": true,
+  "scripts": {
+    "start": "npm --prefix frontend start",
+    "android": "npm --prefix frontend run android",
+    "check": "node scripts/check-cleanup.mjs && npm --prefix frontend run lint",
+    "phase0": "node scripts/phase0-check.mjs",
+    "preview:check": "node scripts/check-preview.mjs",
+    "test:auth": "node --test tests/auth.test.mjs",
+    "test:ledger": "node --test tests/transactions.test.mjs"
+  }
+}

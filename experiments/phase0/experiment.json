@@ -1,0 +1,48 @@
+{
+  "status": "experiment-defined-native-validation-pending",
+  "framework": "Expo SDK 52 / React Native 0.76, retained provisionally pending compatibility checks",
+  "nativeIntegration": {
+    "choice": "App-local Expo Kotlin module, manifest SMS_RECEIVED receiver and bounded durable inbox",
+    "reason": "Receive without a running JavaScript UI; replay evidence on resume; avoid an unverified third-party SMS package",
+    "implemented": false,
+    "permissions": ["android.permission.RECEIVE_SMS", "android.permission.READ_SMS"],
+    "history": "Explicit opt-in bounded inbox query; READ_SMS only when enabled",
+    "flow": ["user enables SMS with disclosure", "runtime permission", "native multipart assembly", "bank-specific allowlist and extraction", "durable evidence", "review or transaction", "account and India-period total"],
+    "constraints": ["Expo Go cannot load this module", "Force-stop behavior must be measured; do not promise uninterrupted delivery", "Do not persist unrelated personal messages", "Receiver must enforce the system broadcast permission", "No full SMS bodies in logs"]
+  },
+  "coverage": {
+    "candidates": ["SBI", "HDFC Bank", "ICICI Bank"],
+    "candidateStatus": "Proposed test targets only, not advertised support; confirm with tester accounts",
+    "verifiedBanks": [],
+    "realConsentedFixtures": 0,
+    "initialFormats": ["completed UPI debit", "bank debit", "credit", "pending", "failed", "reversal"],
+    "unsupported": "Keep ambiguous financial evidence for review; never infer account from preferred-account setting"
+  },
+  "predeclaredTargets": {
+    "minimumConsentedExamplesPerBank": 100,
+    "supportedCompletedPaymentRecall": 0.98,
+    "autoAcceptedAmountAccuracy": 1,
+    "autoAcceptedAccountAccuracy": 1,
+    "duplicateFinancialRecords": 0,
+    "nonSpendingCasesIncorrectlyCounted": 0,
+    "foregroundReceiptToDisplayP95Seconds": 5,
+    "automaticCompletedPurchaseClassificationCoverage": 0.9,
+    "uncertainCasesMustEnterReview": 1,
+    "evaluation": "Use held-out labeled cases, report denominators and review rate; targets are not measured results"
+  },
+  "deviceMatrix": [
+    {"device": "ARM64 Android emulator", "api": [24, 35, 36], "purpose": "SMS injection, multipart, permissions, reporting boundaries", "status": "not-run"},
+    {"device": "physical stock Android", "purpose": "real delivery, background, restart, revocation, offline replay", "status": "not-run"},
+    {"device": "physical OEM Android with battery restrictions", "purpose": "background limitations and recovery", "status": "not-run"}
+  ],
+  "requiredScenarios": ["completed purchase", "self transfer", "unknown purpose", "unknown account", "last-four collision", "duplicate delivery", "multipart SMS", "failed and pending", "reversal", "permission denied", "permission revoked", "process restart", "force-stop and reopen", "offline", "historical replay", "midnight India time", "Monday boundary", "month boundary"],
+  "distribution": {
+    "status": "unapproved",
+    "path": "Internal development build first; apply for SMS-based money management exception before Google Play distribution",
+    "reviewedOn": "2026-12-02",
+    "source": "https://support.google.com/googleplay/android-developer/answer/10208820?hl=en",
+    "blocker": "Permission declaration, disclosures and Google Play approval remain unresolved"
+  },
+  "references": ["https://docs.expo.dev/modules/get-started/", "https://developer.android.com/reference/android/provider/Telephony.Sms.Intents"],
+  "stopAfter": "Phase 0; no production SMS, storage, account, or reporting implementation before user review"
+}

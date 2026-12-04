@@ -1,0 +1,80 @@
+{
+  "roadmap": {
+    "number": 1,
+    "url": "https://github.com/Vidhanvyrs/wdm/issues/1"
+  },
+  "tasks": {
+    "android-baseline": {
+      "number": 2,
+      "url": "https://github.com/Vidhanvyrs/wdm/issues/2"
+    },
+    "auth-qualification": {
+      "number": 3,
+      "url": "https://github.com/Vidhanvyrs/wdm/issues/3"
+    },
+    "sms-fixtures": {
+      "number": 4,
+      "url": "https://github.com/Vidhanvyrs/wdm/issues/4"
+    },
+    "protected-ledger": {
+      "number": 5,
+      "url": "https://github.com/Vidhanvyrs/wdm/issues/5"
+    },
+    "account-setup": {
+      "number": 6,
+      "url": "https://github.com/Vidhanvyrs/wdm/issues/6"
+    },
+    "sending-domain": {
+      "number": 7,
+      "url": "https://github.com/Vidhanvyrs/wdm/issues/7"
+    },
+    "bank-parsers": {
+      "number": 8,
+      "url": "https://github.com/Vidhanvyrs/wdm/issues/8"
+    },
+    "sms-ingestion": {
+      "number": 9,
+      "url": "https://github.com/Vidhanvyrs/wdm/issues/9"
+    },
+    "daily-import": {
+      "number": 10,
+      "url": "https://github.com/Vidhanvyrs/wdm/issues/10"
+    },
+    "reconciliation": {
+      "number": 11,
+      "url": "https://github.com/Vidhanvyrs/wdm/issues/11"
+    },
+    "analytics": {
+      "number": 12,
+      "url": "https://github.com/Vidhanvyrs/wdm/issues/12"
+    },
+    "budgets": {
+      "number": 13,
+      "url": "https://github.com/Vidhanvyrs/wdm/issues/13"
+    },
+    "reminders": {
+      "number": 14,
+      "url": "https://github.com/Vidhanvyrs/wdm/issues/14"
+    },
+    "detection-qualification": {
+      "number": 15,
+      "url": "https://github.com/Vidhanvyrs/wdm/issues/15"
+    },
+    "backup-deletion": {
+      "number": 16,
+      "url": "https://github.com/Vidhanvyrs/wdm/issues/16"
+    },
+    "ai-insights": {
+      "number": 17,
+      "url": "https://github.com/Vidhanvyrs/wdm/issues/17"
+    },
+    "voice-entry": {
+      "number": 18,
+      "url": "https://github.com/Vidhanvyrs/wdm/issues/18"
+    },
+    "release": {
+      "number": 19,
+      "url": "https://github.com/Vidhanvyrs/wdm/issues/19"
+    }
+  }
+}

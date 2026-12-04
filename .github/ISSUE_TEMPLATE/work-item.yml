@@ -1,0 +1,37 @@
+name: Development task
+description: A reviewable WDM Spend Manager implementation increment
+title: "[Phase N] "
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Frontend
+        - Backend and domain logic
+        - Android
+        - Security
+        - Research
+        - Release
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: User outcome and scope
+      description: Describe the resulting behavior and the boundaries of this increment.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance checks
+      description: List observable outcomes and relevant validation.
+      value: "- [ ] "
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies and open decisions
+      description: Link blocking issues and identify decisions needed before implementation.

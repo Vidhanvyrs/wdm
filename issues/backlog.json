@@ -1,0 +1,185 @@
+[
+  {
+    "id": "android-baseline",
+    "file": "01-android-baseline.md",
+    "phase": 0,
+    "area": "android",
+    "priority": "P0",
+    "dependsOn": []
+  },
+  {
+    "id": "auth-qualification",
+    "file": "02-auth-qualification.md",
+    "phase": 0,
+    "area": "backend",
+    "priority": "P0",
+    "dependsOn": [
+      "android-baseline"
+    ]
+  },
+  {
+    "id": "sms-fixtures",
+    "file": "03-sms-fixtures.md",
+    "phase": 0,
+    "area": "research",
+    "priority": "P0",
+    "dependsOn": []
+  },
+  {
+    "id": "protected-ledger",
+    "file": "04-protected-ledger.md",
+    "phase": 1,
+    "area": "security",
+    "priority": "P0",
+    "dependsOn": [
+      "android-baseline"
+    ]
+  },
+  {
+    "id": "account-setup",
+    "file": "05-account-setup.md",
+    "phase": 1,
+    "area": "frontend",
+    "priority": "P1",
+    "dependsOn": [
+      "protected-ledger"
+    ]
+  },
+  {
+    "id": "sending-domain",
+    "file": "06-sending-domain.md",
+    "phase": 1,
+    "area": "backend",
+    "priority": "P1",
+    "dependsOn": []
+  },
+  {
+    "id": "bank-parsers",
+    "file": "07-bank-parsers.md",
+    "phase": 1,
+    "area": "backend",
+    "priority": "P0",
+    "dependsOn": [
+      "sms-fixtures"
+    ]
+  },
+  {
+    "id": "sms-ingestion",
+    "file": "08-sms-ingestion.md",
+    "phase": 1,
+    "area": "android",
+    "priority": "P0",
+    "dependsOn": [
+      "auth-qualification",
+      "protected-ledger",
+      "account-setup",
+      "bank-parsers"
+    ]
+  },
+  {
+    "id": "daily-import",
+    "file": "09-daily-import.md",
+    "phase": 2,
+    "area": "frontend",
+    "priority": "P1",
+    "dependsOn": [
+      "protected-ledger",
+      "account-setup"
+    ]
+  },
+  {
+    "id": "reconciliation",
+    "file": "10-reconciliation.md",
+    "phase": 2,
+    "area": "backend",
+    "priority": "P0",
+    "dependsOn": [
+      "daily-import",
+      "sms-ingestion"
+    ]
+  },
+  {
+    "id": "analytics",
+    "file": "11-analytics.md",
+    "phase": 2,
+    "area": "frontend",
+    "priority": "P1",
+    "dependsOn": []
+  },
+  {
+    "id": "budgets",
+    "file": "12-budgets.md",
+    "phase": 2,
+    "area": "frontend",
+    "priority": "P1",
+    "dependsOn": [
+      "protected-ledger"
+    ]
+  },
+  {
+    "id": "reminders",
+    "file": "13-reminders.md",
+    "phase": 2,
+    "area": "frontend",
+    "priority": "P2",
+    "dependsOn": [
+      "protected-ledger"
+    ]
+  },
+  {
+    "id": "detection-qualification",
+    "file": "14-detection-qualification.md",
+    "phase": 3,
+    "area": "android",
+    "priority": "P0",
+    "dependsOn": [
+      "sms-ingestion"
+    ]
+  },
+  {
+    "id": "backup-deletion",
+    "file": "15-backup-deletion.md",
+    "phase": 3,
+    "area": "security",
+    "priority": "P1",
+    "dependsOn": [
+      "protected-ledger",
+      "reconciliation"
+    ]
+  },
+  {
+    "id": "ai-insights",
+    "file": "16-ai-insights.md",
+    "phase": 4,
+    "area": "backend",
+    "priority": "P2",
+    "dependsOn": [
+      "analytics",
+      "reconciliation",
+      "protected-ledger"
+    ]
+  },
+  {
+    "id": "voice-entry",
+    "file": "17-voice-entry.md",
+    "phase": 4,
+    "area": "frontend",
+    "priority": "P2",
+    "dependsOn": [
+      "protected-ledger"
+    ]
+  },
+  {
+    "id": "release",
+    "file": "18-release.md",
+    "phase": 5,
+    "area": "release",
+    "priority": "P1",
+    "dependsOn": [
+      "auth-qualification",
+      "sending-domain",
+      "detection-qualification",
+      "backup-deletion"
+    ]
+  }
+]
