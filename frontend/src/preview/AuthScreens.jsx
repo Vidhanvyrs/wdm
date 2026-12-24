@@ -1,67 +1,105 @@
 import { useEffect, useRef, useState } from "react";
-import { Image, View, Pressable, TextInput, StyleSheet } from "react-native";
+import {
+  Image,
+  View,
+  Pressable,
+  TextInput,
+  StyleSheet,
+  KeyboardAvoidingView,
+  Keyboard,
+  Platform,
+} from "react-native";
 import { Redirect, useRouter } from "expo-router";
 import { useAuth } from "../auth/AuthProvider";
-import { Page, Type, Button, IconButton, common } from "../ui/components";
+import { Type, Button, IconButton, common } from "../ui/components";
 import { color, font } from "../ui/theme";
 
 function AuthLayout({ verification = false, children }) {
   const router = useRouter();
   const { status, configured, error, retry } = useAuth();
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+  useEffect(() => {
+    const show = Keyboard.addListener("keyboardDidShow", () =>
+      setKeyboardOpen(true),
+    );
+    const hide = Keyboard.addListener("keyboardDidHide", () =>
+      setKeyboardOpen(false),
+    );
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
   if (status === "signedIn") return <Redirect href="/home" />;
   return (
-    <Page style={s.page}>
-      <View style={common.between}>
-        <IconButton
-          name="chevron-back"
-          label="Back to welcome"
-          onPress={() => router.replace("/welcome-3")}
-        />
-        <Image
-          source={require("../../assets/stitch/logo.png")}
-          accessibilityLabel="WDM logo"
-          style={s.logo}
-        />
-        <View style={{ width: 40 }} />
-      </View>
-      <View style={s.main}>
-        <Image
-          source={require("../../assets/stitch/auth-keys.png")}
-          accessibilityLabel="Hand holding keys for secure WDM access"
-          style={s.art}
-          resizeMode="contain"
-        />
-        <View style={s.heading}>
-          <Type variant="amount" style={{ textAlign: "center" }}>
-            {verification ? "Check your inbox" : "Sign in with email"}
-          </Type>
-          <Type variant="title" style={s.subtitle}>
-            {verification
-              ? "Enter your six-digit email code to continue."
-              : "Your email, one code, and you’re in. No password to remember."}
-          </Type>
+    <KeyboardAvoidingView
+      style={s.viewport}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <View style={[s.page, keyboardOpen && s.keyboardPage]}>
+        <View style={common.between}>
+          <IconButton
+            name="chevron-back"
+            label="Back to welcome"
+            onPress={() => router.replace("/welcome-3")}
+          />
+          <Image
+            source={require("../../assets/stitch/logo.png")}
+            accessibilityLabel="WDM logo"
+            style={s.logo}
+          />
+          <View style={{ width: 40 }} />
         </View>
-        {children}
-        {error !== "" && (
-          <Type
-            variant="small"
-            accessibilityRole="alert"
-            style={{ color: color.error }}
-          >
-            {error}
-          </Type>
-        )}
-        {status === "loading" && <Type variant="small">Checking sign-in…</Type>}
-        {status === "error" && configured && (
-          <Button secondary onPress={retry}>
-            Retry sign-in check
-          </Button>
-        )}
+        <View style={[s.main, keyboardOpen && s.keyboardMain]}>
+          <Image
+            source={require("../../assets/stitch/auth-keys.png")}
+            accessibilityLabel="Hand holding keys for secure WDM access"
+            style={[s.art, keyboardOpen && s.hidden]}
+            resizeMode="contain"
+          />
+          <View style={s.heading}>
+            <Type variant="amount" style={{ textAlign: "center" }}>
+              {verification ? "Check your inbox" : "Sign in with email"}
+            </Type>
+            <Type
+              variant="title"
+              style={[s.subtitle, keyboardOpen && s.hidden]}
+            >
+              {verification
+                ? "Enter your six-digit email code to continue."
+                : "Your email, one code, and you’re in. No password to remember."}
+            </Type>
+          </View>
+          {children}
+          {error !== "" && (
+            <Type
+              variant="small"
+              accessibilityRole="alert"
+              style={{ color: color.error }}
+            >
+              {error}
+            </Type>
+          )}
+          {status === "loading" && (
+            <Type variant="small">Checking sign-in…</Type>
+          )}
+          {status === "error" && configured && (
+            <Button secondary onPress={retry}>
+              Retry sign-in check
+            </Button>
+          )}
+        </View>
+        <Type
+          variant="tiny"
+          style={[
+            { textAlign: "center", color: color.muted },
+            keyboardOpen && s.hidden,
+          ]}
+        >
+          Email sign-in · Your spending records stay on this device.
+        </Type>
       </View>
-      <Type variant="tiny" style={{ textAlign: "center", color: color.muted }}>
-        Email sign-in · Your spending records stay on this device.
-      </Type>
-    </Page>
+    </KeyboardAvoidingView>
   );
 }
 export function EmailScreen() {
@@ -229,16 +267,27 @@ export function VerifyScreen() {
   );
 }
 const s = StyleSheet.create({
+  viewport: { flex: 1, backgroundColor: color.white },
   page: {
-    flexGrow: 1,
-    paddingTop: 20,
-    paddingBottom: 28,
+    flex: 1,
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 16,
     justifyContent: "space-between",
-    gap: 22,
+    gap: 16,
   },
+  keyboardPage: { gap: 8, paddingTop: 8, paddingBottom: 8 },
+  keyboardMain: { gap: 10, paddingVertical: 0 },
+  hidden: { display: "none" },
   logo: { width: 68, height: 40, resizeMode: "contain" },
-  main: { flex: 1, justifyContent: "center", gap: 24, paddingVertical: 8 },
-  art: { width: "100%", aspectRatio: 1.2, maxHeight: 320 },
+  main: {
+    flex: 1,
+    minHeight: 0,
+    justifyContent: "center",
+    gap: 16,
+    paddingVertical: 8,
+  },
+  art: { flex: 1, flexBasis: 0, minHeight: 0, width: "100%", maxHeight: 320 },
   heading: { gap: 10 },
   subtitle: { textAlign: "center", color: color.muted, fontFamily: font.body },
   number: {

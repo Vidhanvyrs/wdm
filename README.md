@@ -20,7 +20,7 @@ SMS detection, statement parsing, and production financial-storage protection ar
 
 Keep the Resend API key in Supabase SMTP settings. Do not put secret or service-role keys into the app. Local environment files are excluded from Git.
 
-Android Studio is installed according to the user's update. Emulator setup is in progress and has not yet been verified. After setup, follow [the Android baseline issue](issues/01-android-baseline.md) to create and test a native development build. Exporting an Android JavaScript bundle does not demonstrate a working native app or SMS access.
+Run `npm run android` from the repository root to build and launch on the connected emulator. The launcher locates Java 17 and the Android SDK and defaults to port 8082. See [the Android baseline guide](docs/android-baseline.md) for exact tool versions, prerequisite checks and the manual acceptance checklist. The debug APK builds successfully; the owner confirmed emulator acceptance, including native storage checks, on 24 December 2026. Physical-device and SMS behavior remain unverified.
 
 ## Verify changes
 

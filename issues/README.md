@@ -32,3 +32,7 @@ Start with the Android baseline once the user finishes Android Studio emulator s
 ## Maintain the backlog
 
 Edit a scope file and its metadata in backlog.json before publishing a new task. List dependencies before their dependents. Run `node scripts/publish-issues.mjs` to validate local tasks. Run `node scripts/publish-issues.mjs --publish` to create missing GitHub issues, apply phase/area/priority labels and native dependencies, and refresh this index. Stable task markers prevent duplicate creation. Existing task bodies and statuses are preserved. The generated section of the roadmap issue is refreshed without replacing human notes.
+
+## Android baseline follow-up
+
+- [#20: Dependency exposure and compatible upgrades](https://github.com/Vidhanvyrs/wdm/issues/20), discovered during #2. See [scope](android-dependency-follow-up.md).

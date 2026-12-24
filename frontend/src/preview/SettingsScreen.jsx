@@ -1,3 +1,4 @@
+import NativeBaselineCheck from "../development/NativeBaselineCheck";
 import { useRouter } from "expo-router";
 import { useAuth } from "../auth/AuthProvider";
 import { useState } from "react";
@@ -139,21 +140,6 @@ export default function SettingsScreen() {
   }
   return (
     <Page style={{ gap: 16 }}>
-      <Button
-        secondary
-        icon="log-out-outline"
-        disabled={auth.busy}
-        onPress={async () => {
-          if (await auth.signOut()) router.replace("/");
-        }}
-      >
-        Log out
-      </Button>
-      {auth.error !== "" && (
-        <Type accessibilityRole="alert" style={{ color: color.error }}>
-          {auth.error}
-        </Type>
-      )}
       <View style={common.between}>
         <View style={[common.row, { flex: 1 }]}>
           <Image
@@ -173,15 +159,39 @@ export default function SettingsScreen() {
             </Type>
           </View>
         </View>
-        <IconButton
-          name="pencil-outline"
-          label="Edit profile"
-          onPress={() => {
-            setProfileDraft(profile);
-            setSheet("profile");
-          }}
-        />
+        <View style={[common.row, { gap: 8 }]}>
+          <IconButton
+            name="pencil-outline"
+            label="Edit profile"
+            onPress={() => {
+              setProfileDraft(profile);
+              setSheet("profile");
+            }}
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Log out"
+            accessibilityState={{ disabled: auth.busy, busy: auth.busy }}
+            disabled={auth.busy}
+            hitSlop={4}
+            onPress={async () => {
+              if (await auth.signOut()) router.replace("/");
+            }}
+            style={({ pressed }) => [
+              s.logout,
+              pressed && { backgroundColor: "#FFC4C0" },
+              auth.busy && { opacity: 0.45 },
+            ]}
+          >
+            <Icon name="log-out-outline" size={19} color="#B3261E" />
+          </Pressable>
+        </View>
       </View>
+      {auth.error !== "" && (
+        <Type accessibilityRole="alert" style={{ color: color.error }}>
+          {auth.error}
+        </Type>
+      )}
       <View style={[common.card, common.between, { padding: 14 }]}>
         <View style={[common.row, { flex: 1 }]}>
           <View style={s.filter}>
@@ -390,6 +400,7 @@ export default function SettingsScreen() {
         Other preferences are still samples. Switches do not request
         permissions.
       </Type>
+      <NativeBaselineCheck />
       <Sheet
         visible={sheet !== null}
         onClose={() => setSheet(null)}
@@ -556,6 +567,14 @@ export default function SettingsScreen() {
 }
 const s = StyleSheet.create({
   avatar: { width: 40, height: 40, borderRadius: 22 },
+  logout: {
+    width: 40,
+    height: 40,
+    borderRadius: 22,
+    backgroundColor: "#FFD6D3",
+    alignItems: "center",
+    justifyContent: "center",
+  },
   filter: {
     width: 32,
     height: 32,

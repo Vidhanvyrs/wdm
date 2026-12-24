@@ -1,7 +1,7 @@
 import { Image, View, Pressable, StyleSheet } from "react-native";
 import { Redirect, useRouter } from "expo-router";
 import Svg, { Path } from "react-native-svg";
-import { Page, Type, Icon, Button, common } from "../ui/components";
+import { Type, Icon, Button, common } from "../ui/components";
 import { color } from "../ui/theme";
 import { useDemo } from "./DemoProvider";
 import { useAuth } from "../auth/AuthProvider";
@@ -98,9 +98,11 @@ export default function WelcomeScreen({ step = 1 }) {
   );
   if (status === "signedIn") return <Redirect href="/home" />;
   return (
-    <Page
-      backgroundColor={mint ? color.mint : "#FFF"}
-      style={split ? s.splitPage : s.page}
+    <View
+      style={[
+        split ? s.splitPage : s.page,
+        { backgroundColor: mint ? color.mint : "#FFF" },
+      ]}
     >
       {split ? (
         <>
@@ -114,7 +116,7 @@ export default function WelcomeScreen({ step = 1 }) {
             />
           </View>
           <View style={s.blackSheet}>
-            <View style={{ gap: 20 }}>
+            <View style={{ gap: 18 }}>
               <Type variant="amount" style={{ color: "#FFF" }}>
                 {title}
               </Type>
@@ -124,7 +126,7 @@ export default function WelcomeScreen({ step = 1 }) {
               >
                 {body}
               </Type>
-              <View style={{ gap: 10 }}>
+              <View style={{ gap: 14 }}>
                 <Type variant="tiny" style={{ color: "#C4C7C7" }}>
                   Pick what you want to track first
                 </Type>
@@ -214,19 +216,20 @@ export default function WelcomeScreen({ step = 1 }) {
           {footer}
         </>
       )}
-    </Page>
+    </View>
   );
 }
 const s = StyleSheet.create({
   page: {
-    flexGrow: 1,
-    paddingTop: 20,
-    paddingBottom: 32,
+    flex: 1,
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 16,
     justifyContent: "space-between",
     gap: 20,
   },
   splitPage: {
-    flexGrow: 1,
+    flex: 1,
     padding: 0,
     paddingHorizontal: 0,
     paddingTop: 0,
@@ -240,8 +243,14 @@ const s = StyleSheet.create({
     borderRadius: 30,
     backgroundColor: color.soft,
   },
-  center: { flex: 1, justifyContent: "center", gap: 24, paddingVertical: 10 },
-  art: { width: "100%", aspectRatio: 1, maxHeight: 384 },
+  center: {
+    flex: 1,
+    minHeight: 0,
+    justifyContent: "center",
+    gap: 16,
+    paddingVertical: 8,
+  },
+  art: { flex: 1, minHeight: 0, width: "100%", maxHeight: 384 },
   copy: { alignItems: "center", gap: 12 },
   next: {
     width: 56,
@@ -250,18 +259,30 @@ const s = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  top: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 16, gap: 12 },
-  splitArt: { width: "100%", aspectRatio: 1.15, maxHeight: 320 },
-  blackSheet: {
+  top: {
     flex: 1,
-    minHeight: 370,
+    minHeight: 0,
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 12,
+    gap: 12,
+  },
+  splitArt: {
+    flex: 1,
+    minHeight: 0,
+    width: "100%",
+    transform: [{ scale: 1.2 }],
+  },
+  blackSheet: {
+    flexGrow: 0,
+    flexShrink: 0,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     backgroundColor: color.ink,
     paddingHorizontal: 20,
-    paddingTop: 28,
-    paddingBottom: 32,
-    gap: 26,
+    paddingTop: 18,
+    paddingBottom: 16,
+    gap: 16,
     justifyContent: "space-between",
   },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
@@ -269,7 +290,7 @@ const s = StyleSheet.create({
     width: "48%",
     borderRadius: 22,
     paddingHorizontal: 14,
-    paddingVertical: 14,
+    paddingVertical: 10,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",

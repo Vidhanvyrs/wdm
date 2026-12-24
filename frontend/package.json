@@ -4,13 +4,14 @@
   "version": "1.0.0",
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "node ../scripts/android.mjs",
+    "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "eslint app src utils",
-    "android:build": "expo run:android",
+    "android:build": "node ../scripts/android.mjs",
     "test": "node ../scripts/check-cleanup.mjs",
-    "format:check": "prettier --check app src"
+    "format:check": "prettier --check app src",
+    "android:check": "node ../scripts/android.mjs --check"
   },
   "dependencies": {
     "@expo-google-fonts/instrument-sans": "^0.4.2",

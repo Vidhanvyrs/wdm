@@ -95,7 +95,7 @@ export default function HomeScreen() {
       </View>
       <View style={{ gap: 8 }}>
         <MintCard>
-          <View style={{ gap: 20 }}>
+          <View style={s.cardContent}>
             <View style={common.between}>
               <View>
                 <Type>{current.title} spend</Type>
@@ -104,20 +104,38 @@ export default function HomeScreen() {
               <Image
                 source={require("../../assets/stitch/hero-logo.png")}
                 accessibilityLabel="WDM"
-                style={{ width: 38, height: 22, resizeMode: "contain" }}
+                resizeMode="contain"
+                style={{ width: 42, height: 32 }}
               />
             </View>
-            <View style={[common.between, { flexWrap: "wrap" }]}>
-              <Type variant="amount">
+            <View style={[common.between, { alignItems: "baseline" }]}>
+              <Type
+                variant="amount"
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.65}
+                style={s.cardAmount}
+              >
                 {money(totals[period].netPaise / 100)}
               </Type>
-              <Type variant="small">
-                Purchases {money(totals[period].purchasesPaise / 100)}
-                {"\n"}Refunds {money(totals[period].refundsPaise / 100)}
+              <Type variant="small" numberOfLines={1} style={s.cardAccount}>
+                {accountId === "all"
+                  ? "All accounts"
+                  : activeAccount?.suffix
+                    ? `***${activeAccount.suffix}`
+                    : activeAccount?.name}
               </Type>
             </View>
           </View>
         </MintCard>
+        <View style={[common.between, { marginTop: 2 }]}>
+          <Type variant="tiny" style={{ color: color.muted }}>
+            Purchases {money(totals[period].purchasesPaise / 100)}
+          </Type>
+          <Type variant="tiny" style={{ color: color.muted }}>
+            Refunds {money(totals[period].refundsPaise / 100)}
+          </Type>
+        </View>
         <View style={{ flexDirection: "row", gap: 6 }}>
           {periods.map((item) => (
             <Pressable
@@ -404,6 +422,9 @@ export default function HomeScreen() {
 }
 
 const s = StyleSheet.create({
+  cardContent: { flex: 1, justifyContent: "center", paddingTop: 16, gap: 8 },
+  cardAmount: { fontSize: 40, lineHeight: 48, flex: 1, minWidth: 0 },
+  cardAccount: { maxWidth: 110, textAlign: "right" },
   avatar: {
     width: 44,
     height: 44,
