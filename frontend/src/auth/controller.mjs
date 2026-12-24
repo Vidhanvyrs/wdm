@@ -1,5 +1,16 @@
+function rateLimited(error) {
+  return (
+    error?.status === 429 || /rate_limit|over_.*rate/.test(error?.code || "")
+  );
+}
+function transientFailure(error) {
+  return (
+    error?.status >= 500 ||
+    ["AuthRetryableFetchError", "AbortError", "TypeError"].includes(error?.name)
+  );
+}
 export function authMessage(error, action) {
-  if (error?.status === 429 || /rate_limit|over_.*rate/.test(error?.code || ""))
+  if (rateLimited(error))
     return "Too many attempts. Please wait a minute before trying again.";
   if (
     action === "verify" &&
@@ -29,6 +40,7 @@ export function createAuthController(auth, { now = Date.now } = {}) {
     error: "",
   };
   let epoch = 0;
+  let actionEpoch = 0;
   let active = true;
   let subscription;
   const listeners = new Set();
@@ -43,6 +55,7 @@ export function createAuthController(auth, { now = Date.now } = {}) {
     const expiresAt = session?.expires_at * 1000;
     if (!Number.isFinite(expiresAt) || expiresAt <= now())
       throw new Error("Expired session");
+    if (state.user && state.user.id !== user.id) ++actionEpoch;
     publish({ status: "signedIn", user, expiresAt, error: "" });
   }
   async function restore() {
@@ -68,23 +81,37 @@ export function createAuthController(auth, { now = Date.now } = {}) {
       if (request !== epoch) return;
       if (result.error) throw result.error;
       accept(result.data.user, data.session);
-    } catch {
-      if (request === epoch)
+    } catch (error) {
+      if (request === epoch) {
+        if (
+          state.status === "signedIn" &&
+          state.expiresAt > now() &&
+          transientFailure(error)
+        ) {
+          publish({
+            error: "Could not check your session. Reconnect and try again.",
+          });
+          return;
+        }
+        ++actionEpoch;
         publish({
           status: "error",
           user: null,
           error: authMessage(null, "restore"),
         });
+      }
     }
   }
   async function action(kind, operation) {
     if (state.busy || state.status === "loading") return false;
+    const request = ++actionEpoch;
+    const current = () => active && request === actionEpoch;
     publish({ busy: true, error: "" });
     try {
-      await operation();
-      return true;
+      return (await operation(current)) !== false;
     } catch (error) {
-      if (error?.status === 429) publish({ resendAt: now() + 60000 });
+      if (!current()) return false;
+      if (rateLimited(error)) publish({ resendAt: now() + 60000 });
       publish({ error: authMessage(error, kind) });
       return false;
     } finally {
@@ -102,6 +129,7 @@ export function createAuthController(auth, { now = Date.now } = {}) {
       subscription = auth.onAuthStateChange((event) => {
         if (event === "SIGNED_OUT") {
           ++epoch;
+          ++actionEpoch;
           publish({
             status: "signedOut",
             user: null,
@@ -122,6 +150,7 @@ export function createAuthController(auth, { now = Date.now } = {}) {
       return () => {
         active = false;
         ++epoch;
+        ++actionEpoch;
         subscription.unsubscribe();
       };
     },
@@ -137,11 +166,12 @@ export function createAuthController(auth, { now = Date.now } = {}) {
         publish({ error: "Please wait before requesting another code." });
         return Promise.resolve(false);
       }
-      return action("send", async () => {
+      return action("send", async (current) => {
         const { error } = await auth.signInWithOtp({
           email: normalized,
           options: { shouldCreateUser: true },
         });
+        if (!current()) return false;
         if (error) throw error;
         publish({ email: normalized, resendAt: now() + 60000 });
       });
@@ -151,12 +181,13 @@ export function createAuthController(auth, { now = Date.now } = {}) {
         publish({ error: "Enter your email and its six-digit code." });
         return Promise.resolve(false);
       }
-      return action("verify", async () => {
+      return action("verify", async (current) => {
         const { data, error } = await auth.verifyOtp({
           email: state.email,
           token,
           type: "email",
         });
+        if (!current()) return false;
         if (error) throw error;
         if (!data.session) throw new Error("No session");
         ++epoch;

@@ -22,3 +22,7 @@ Run `npm run test:auth` for auth and storage-contract tests. The HTTP route chec
 
 - [Resend Supabase SMTP integration](https://resend.com/docs/send-with-supabase-smtp)
 - [Supabase passwordless email authentication](https://supabase.com/docs/guides/auth/auth-email-passwordless)
+
+## Android qualification
+
+See [the issue-3 test procedure](auth-qualification.md) for native restart, offline access, expiry, resend, replay, logout and identity-switch checks. Cold starts still require remote validation. During a transient foreground failure, an already validated, unexpired workspace stays mounted with a reconnect/retry banner; expiry or definitive provider rejection blocks financial screens. Multi-recipient native testing remains blocked on the sending-domain setup in #7.

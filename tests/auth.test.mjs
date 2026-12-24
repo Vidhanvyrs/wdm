@@ -114,3 +114,135 @@ test("different users never load the shared legacy ledger or each other's record
   assert.equal(values.get(STORAGE_KEY), "legacy sample data");
   assert.throws(() => userLedgerKey(undefined));
 });
+
+test("transient foreground checks preserve a verified unexpired workspace; expiry and rejection block it", async () => {
+  let clock = 1000;
+  const sdk = provider({ getSession: async () => ({ data: { session: { expires_at: 10 } } }) });
+  const auth = createAuthController(sdk, { now: () => clock });
+  const stop = auth.start(); await settle();
+  assert.equal(auth.getSnapshot().status, "signedIn");
+  sdk.getUser = async () => { throw new TypeError("Network request failed"); };
+  await auth.retry();
+  assert.equal(auth.getSnapshot().status, "signedIn");
+  assert.equal(auth.getSnapshot().user.id, user.id);
+  assert.match(auth.getSnapshot().error, /Reconnect/);
+  clock = 11000;
+  await auth.retry();
+  assert.equal(auth.getSnapshot().status, "error");
+  assert.equal(auth.getSnapshot().user, null);
+  clock = 1000;
+  sdk.getUser = async () => ({ data: { user }, error: null });
+  await auth.retry();
+  sdk.getUser = async () => ({ error: { status: 401, code: "session_not_found" } });
+  await auth.retry();
+  assert.equal(auth.getSnapshot().status, "error");
+  assert.equal(auth.getSnapshot().user, null);
+  stop();
+});
+
+test("late verification and send responses cannot revive a signed-out session", async () => {
+  let finishVerify;
+  const sdk = provider({ verifyOtp: () => new Promise((resolve) => { finishVerify = resolve; }) });
+  const auth = createAuthController(sdk);
+  const stop = auth.start(); await settle();
+  await auth.send("tester@example.com");
+  const pending = auth.verify("123456");
+  sdk.emit("SIGNED_OUT");
+  finishVerify({ data: { session, user }, error: null });
+  assert.equal(await pending, false);
+  assert.equal(auth.getSnapshot().status, "signedOut");
+  assert.equal(auth.getSnapshot().user, null);
+  let finishSend;
+  sdk.signInWithOtp = () => new Promise((resolve) => { finishSend = resolve; });
+  const sending = auth.send("tester@example.com");
+  sdk.emit("SIGNED_OUT");
+  finishSend({ error: null });
+  assert.equal(await sending, false);
+  assert.equal(auth.getSnapshot().email, "");
+  stop();
+});
+
+test("provider code rate limits enforce cooldown and failed delivery can be retried safely", async () => {
+  let clock = 1000;
+  const sdk = provider({ signInWithOtp: async () => ({ error: { status: 400, code: "over_email_send_rate_limit", message: "private" } }) });
+  const auth = createAuthController(sdk, { now: () => clock });
+  const stop = auth.start(); await settle();
+  assert.equal(await auth.send("tester@example.com"), false);
+  assert.equal(auth.getSnapshot().resendAt, 61000);
+  assert.doesNotMatch(auth.getSnapshot().error, /private/);
+  clock = 61000;
+  sdk.signInWithOtp = async () => ({ error: { status: 500, message: "SMTP secret" } });
+  assert.equal(await auth.send("tester@example.com"), false);
+  assert.equal(auth.getSnapshot().email, "");
+  sdk.signInWithOtp = async () => ({ error: null });
+  assert.equal(await auth.send("tester@example.com"), true);
+  assert.equal(auth.getSnapshot().email, "tester@example.com");
+  stop();
+});
+
+test("newer restore wins and a stopped verification cannot authenticate after restart", async () => {
+  const sdk = provider();
+  const auth = createAuthController(sdk);
+  let stop = auth.start(); await settle();
+  let finishOld;
+  sdk.getSession = () => new Promise((resolve) => { finishOld = resolve; });
+  const old = auth.retry();
+  sdk.getSession = async () => ({ data: { session } });
+  await auth.retry();
+  assert.equal(auth.getSnapshot().status, "signedIn");
+  finishOld({ data: { session: null } }); await old;
+  assert.equal(auth.getSnapshot().status, "signedIn");
+  await auth.send("tester@example.com");
+  let finishVerify;
+  sdk.verifyOtp = () => new Promise((resolve) => { finishVerify = resolve; });
+  const verifying = auth.verify("123456");
+  stop();
+  sdk.getSession = async () => ({ data: { session: null } });
+  stop = auth.start(); await settle();
+  finishVerify({ data: { user, session } });
+  assert.equal(await verifying, false);
+  assert.equal(auth.getSnapshot().status, "signedOut");
+  stop();
+});
+
+test("wrong, expired and replayed provider codes never establish a session", async () => {
+  for (const code of ["otp_expired", "otp_disabled", "validation_failed"]) {
+    const sdk = provider({ verifyOtp: async () => ({ error: { status: 403, code, message: "private provider detail" } }) });
+    const auth = createAuthController(sdk);
+    const stop = auth.start(); await settle();
+    await auth.send("tester@example.com");
+    assert.equal(await auth.verify("123456"), false);
+    assert.equal(auth.getSnapshot().status, "signedOut");
+    assert.equal(auth.getSnapshot().user, null);
+    assert.doesNotMatch(auth.getSnapshot().error, /private provider detail/);
+    stop();
+  }
+  for (const data of [
+    { user: { ...user, email_confirmed_at: null }, session },
+    { user, session: { expires_at: 0 } },
+    { user, session: null },
+  ]) {
+    const auth = createAuthController(provider({ verifyOtp: async () => ({ data }) }));
+    const stop = auth.start(); await settle();
+    await auth.send("tester@example.com");
+    assert.equal(await auth.verify("123456"), false);
+    assert.equal(auth.getSnapshot().user, null);
+    stop();
+  }
+});
+
+test("offline cold start never trusts cached identity and reconnect restores it", async () => {
+  const sdk = provider({
+    getSession: async () => ({ data: { session: { ...session, user } } }),
+    getUser: async () => { throw new TypeError("Network request failed"); },
+  });
+  const auth = createAuthController(sdk);
+  const stop = auth.start(); await settle();
+  assert.equal(auth.getSnapshot().status, "error");
+  assert.equal(auth.getSnapshot().user, null);
+  sdk.getUser = async () => ({ data: { user } });
+  await auth.retry();
+  assert.equal(auth.getSnapshot().status, "signedIn");
+  assert.equal(auth.getSnapshot().error, "");
+  stop();
+});
