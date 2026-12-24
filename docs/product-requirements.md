@@ -59,6 +59,10 @@ Use the terms in [GLOSSARY.md](../GLOSSARY.md).
 - Archive accounts without deleting their records. Production deletion, audit retention, and backup rules remain separate decisions.
 - A development workspace can retain synthetic records locally for verification. This does not satisfy live authentication or encrypted, user-isolated storage requirements.
 
+## Account setup and document format scope
+
+Users enter their own bank/account details; the bank name is user-provided and is not restricted to parser targets. No bank connection or bank credentials are required for account setup. Initial statement-document parsing targets ICICI Bank, HDFC Bank, Axis Bank and SBI, with more formats considered later. Uploaded statements repair gaps in message tracking through reviewed reconciliation, preserving existing records and corrections rather than replacing history blindly.
+
 ## Detection and imports
 
 - Make SMS detection the primary automatic path. A supported successful-payment SMS creates a local entry and refreshes the relevant totals when its classification is established.

@@ -13,6 +13,10 @@ A daily repair is reviewed reconciliation, not deletion of all transactions for 
 - [ ] Preserve cash, other accounts/dates, and user corrections. An absent statement row alone must not delete an entry.
 - [ ] Apply confirmed changes atomically, retain before/after evidence, and leave no partial import after failure. Historical imports affect payment dates rather than upload dates.
 
+## Owner scope clarification
+
+Owner clarification: statement uploads from ICICI Bank, HDFC Bank, Axis Bank and SBI should repair gaps in message tracking through reviewed reconciliation. Re-sort by payment time, match existing evidence and add missing records without duplicating transactions or overwriting user corrections.
+
 ## Dependencies
 
 - `daily-import`

@@ -11,12 +11,30 @@
     "constraints": ["Expo Go cannot load this module", "Force-stop behavior must be measured; do not promise uninterrupted delivery", "Do not persist unrelated personal messages", "Receiver must enforce the system broadcast permission", "No full SMS bodies in logs"]
   },
   "coverage": {
-    "candidates": ["SBI", "HDFC Bank", "ICICI Bank"],
-    "candidateStatus": "Proposed test targets only, not advertised support; confirm with tester accounts",
+    "candidates": ["SBI", "HDFC Bank", "ICICI Bank", "Axis Bank"],
+    "candidateStatus": "Synthetic message-fixture contexts; account setup is user-entered and unrestricted by this list",
     "verifiedBanks": [],
     "realConsentedFixtures": 0,
+    "fixtureContract": {
+      "path": "experiments/phase0/fixtures/synthetic.json",
+      "validationCommand": "npm run test:fixtures",
+      "bankSelection": "statement-parser-scope-confirmed-by-owner; account-setup-unrestricted",
+      "senderPatterns": "TEST-SBI, TEST-HDFC, TEST-ICICI, TEST-AXIS are synthetic identifiers only; real patterns unverified",
+      "developmentCases": 52,
+      "evaluationCases": 48,
+      "evaluationStatus": "committed family-separated regression holdout; not blind real-bank qualification",
+      "consentedRealExamples": 0
+    },
     "initialFormats": ["completed UPI debit", "bank debit", "credit", "pending", "failed", "reversal"],
     "unsupported": "Keep ambiguous financial evidence for review; never infer account from preferred-account setting"
+  },
+  "statementImport": {
+    "banks": ["ICICI Bank", "HDFC Bank", "Axis Bank", "SBI"],
+    "scope": "Owner-confirmed initial document parser targets; more banks may be added later",
+    "purpose": "Review and reconcile uploaded statements to repair transactions missed by message tracking",
+    "accountSetup": "Users enter their own bank/account details; parser targets do not restrict account creation",
+    "formatQualification": "CSV/PDF layouts require separate qualification in issue #10; parsers are not implemented by issue #4",
+    "reconciliationIssue": 11
   },
   "predeclaredTargets": {
     "minimumConsentedExamplesPerBank": 100,

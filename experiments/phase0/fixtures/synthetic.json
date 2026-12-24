@@ -1,0 +1,3822 @@
+{
+  "version": 1,
+  "status": "synthetic-contract-four-bank-statement-scope-confirmed",
+  "provenance": "All messages were authored for WDM. None are observed bank templates or consented real messages.",
+  "requiredScenarios": [
+    "completed-upi",
+    "duplicate-delivery",
+    "unknown-purpose",
+    "income",
+    "own-transfer",
+    "pending",
+    "failed",
+    "reversal",
+    "unknown-time",
+    "unknown-account",
+    "last-four-collision",
+    "multipart",
+    "midnight-boundary",
+    "completed-bank-purchase",
+    "delayed-receipt",
+    "monday-boundary",
+    "month-boundary",
+    "unknown-credit",
+    "unlinked-refund",
+    "borrowed-money",
+    "credit-card-repayment",
+    "reimbursement",
+    "unrelated",
+    "untrusted-sender",
+    "malformed-amount"
+  ],
+  "cases": [
+    {
+      "id": "sbi-completed-upi",
+      "bank": "sbi",
+      "split": "development",
+      "family": "sbi-upi-purchase",
+      "scenario": "completed-upi",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "sbi-test-a",
+          "bank": "sbi",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-SBI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | SBI | UPI purchase | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-sbi-0"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:sbi:completed-upi"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "sbi-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 12345
+      }
+    },
+    {
+      "id": "sbi-duplicate-delivery",
+      "bank": "sbi",
+      "split": "development",
+      "family": "sbi-upi-purchase",
+      "scenario": "duplicate-delivery",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "sbi-test-a",
+          "bank": "sbi",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-SBI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | SBI | UPI purchase | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-sbi-0"
+        ],
+        "receiptAt": "2026-12-01T06:31:02.000Z",
+        "firstReadAt": "2026-12-01T06:31:03.000Z",
+        "identity": "test:sbi:completed-upi"
+      },
+      "expected": {
+        "disposition": "duplicate",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "sbi-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0,
+        "duplicateOf": "sbi-completed-upi"
+      }
+    },
+    {
+      "id": "sbi-unknown-purpose",
+      "bank": "sbi",
+      "split": "development",
+      "family": "sbi-generic-debit",
+      "scenario": "unknown-purpose",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "sbi-test-a",
+          "bank": "sbi",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-SBI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | SBI | purpose unspecified | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-sbi-2"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:sbi:unknown-purpose"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "sbi-test-a",
+          "kind": "unclassified",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [
+          "unknown-purpose"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "sbi-income",
+      "bank": "sbi",
+      "split": "development",
+      "family": "sbi-salary",
+      "scenario": "income",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "sbi-test-a",
+          "bank": "sbi",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-SBI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | SBI | salary income | INR 123.45 | account XX1111 | credit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-sbi-3"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:sbi:income"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "sbi-test-a",
+          "kind": "income",
+          "direction": "credit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "sbi-own-transfer",
+      "bank": "sbi",
+      "split": "development",
+      "family": "sbi-self-transfer",
+      "scenario": "own-transfer",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "sbi-test-a",
+          "bank": "sbi",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-SBI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | SBI | transfer between own accounts | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-sbi-4"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:sbi:own-transfer"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "sbi-test-a",
+          "kind": "own-transfer",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "sbi-pending",
+      "bank": "sbi",
+      "split": "development",
+      "family": "sbi-pending-payment",
+      "scenario": "pending",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "sbi-test-a",
+          "bank": "sbi",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-SBI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | SBI | purchase | INR 123.45 | account XX1111 | debit | pending | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-sbi-5"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:sbi:pending"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "sbi-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "pending",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "sbi-failed",
+      "bank": "sbi",
+      "split": "development",
+      "family": "sbi-failed-payment",
+      "scenario": "failed",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "sbi-test-a",
+          "bank": "sbi",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-SBI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | SBI | purchase | INR 123.45 | account XX1111 | debit | failed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-sbi-6"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:sbi:failed"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "sbi-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "failed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "sbi-reversal",
+      "bank": "sbi",
+      "split": "development",
+      "family": "sbi-reversed-payment",
+      "scenario": "reversal",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "sbi-test-a",
+          "bank": "sbi",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-SBI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | SBI | purchase | INR 123.45 | account XX1111 | debit | reversed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-sbi-7"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:sbi:reversal"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "sbi-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "reversed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "sbi-unknown-time",
+      "bank": "sbi",
+      "split": "development",
+      "family": "sbi-missing-time",
+      "scenario": "unknown-time",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "sbi-test-a",
+          "bank": "sbi",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-SBI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | SBI | purchase | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=UNKNOWN | ref=TEST-sbi-8"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:sbi:unknown-time"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "sbi-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": null
+        },
+        "reviewReasons": [
+          "unknown-time"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "sbi-unknown-account",
+      "bank": "sbi",
+      "split": "development",
+      "family": "sbi-unmatched-account",
+      "scenario": "unknown-account",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "sbi-test-a",
+          "bank": "sbi",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-SBI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | SBI | purchase | INR 123.45 | account XX9999 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-sbi-9"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:sbi:unknown-account"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": null,
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [
+          "unknown-account"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "sbi-last-four-collision",
+      "bank": "sbi",
+      "split": "development",
+      "family": "sbi-account-collision",
+      "scenario": "last-four-collision",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "sbi-test-a",
+          "bank": "sbi",
+          "lastFour": "1111"
+        },
+        {
+          "id": "sbi-test-b",
+          "bank": "sbi",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-SBI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | SBI | purchase | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-sbi-10"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:sbi:last-four-collision"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": null,
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [
+          "ambiguous-account"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "sbi-multipart",
+      "bank": "sbi",
+      "split": "development",
+      "family": "sbi-multipart-payment",
+      "scenario": "multipart",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "sbi-test-a",
+          "bank": "sbi",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-SBI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | SBI | UPI purchase | INR 123.45 | account XX1111 | debit | co",
+          "mpleted | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-sbi-11"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:sbi:multipart"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "sbi-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 12345
+      }
+    },
+    {
+      "id": "sbi-midnight-boundary",
+      "bank": "sbi",
+      "split": "development",
+      "family": "sbi-midnight-payment",
+      "scenario": "midnight-boundary",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "sbi-test-a",
+          "bank": "sbi",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-SBI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | SBI | purchase | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-11-30T18:30:00.000Z | ref=TEST-sbi-12"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:sbi:midnight-boundary"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "sbi-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-11-30T18:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 12345
+      }
+    },
+    {
+      "id": "sbi-completed-bank-purchase",
+      "bank": "sbi",
+      "split": "evaluation",
+      "family": "sbi-bank-purchase",
+      "scenario": "completed-bank-purchase",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "sbi-test-a",
+          "bank": "sbi",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-SBI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | SBI | bank purchase | INR 678.90 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-sbi-13"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:sbi:completed-bank-purchase"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "sbi-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 67890
+      }
+    },
+    {
+      "id": "sbi-delayed-receipt",
+      "bank": "sbi",
+      "split": "evaluation",
+      "family": "sbi-late-payment",
+      "scenario": "delayed-receipt",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "sbi-test-a",
+          "bank": "sbi",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-SBI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | SBI | purchase | INR 678.90 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-11-30T06:30:00.000Z | ref=TEST-sbi-14"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:sbi:delayed-receipt"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "sbi-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-11-30T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 67890
+      }
+    },
+    {
+      "id": "sbi-monday-boundary",
+      "bank": "sbi",
+      "split": "evaluation",
+      "family": "sbi-week-rollover",
+      "scenario": "monday-boundary",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "sbi-test-a",
+          "bank": "sbi",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-SBI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | SBI | purchase | INR 678.90 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-11-29T18:29:59.000Z | ref=TEST-sbi-15"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:sbi:monday-boundary"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "sbi-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-11-29T18:29:59.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 67890
+      }
+    },
+    {
+      "id": "sbi-month-boundary",
+      "bank": "sbi",
+      "split": "evaluation",
+      "family": "sbi-month-rollover",
+      "scenario": "month-boundary",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "sbi-test-a",
+          "bank": "sbi",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-SBI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | SBI | purchase | INR 678.90 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-11-30T18:29:59.000Z | ref=TEST-sbi-16"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:sbi:month-boundary"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "sbi-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-11-30T18:29:59.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 67890
+      }
+    },
+    {
+      "id": "sbi-unknown-credit",
+      "bank": "sbi",
+      "split": "evaluation",
+      "family": "sbi-generic-credit",
+      "scenario": "unknown-credit",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "sbi-test-a",
+          "bank": "sbi",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-SBI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | SBI | purpose unspecified | INR 678.90 | account XX1111 | credit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-sbi-17"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:sbi:unknown-credit"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "sbi-test-a",
+          "kind": "unclassified",
+          "direction": "credit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [
+          "unknown-purpose"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "sbi-unlinked-refund",
+      "bank": "sbi",
+      "split": "evaluation",
+      "family": "sbi-refund-without-purchase",
+      "scenario": "unlinked-refund",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "sbi-test-a",
+          "bank": "sbi",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-SBI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | SBI | refund; original purchase unavailable | INR 678.90 | account XX1111 | credit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-sbi-18"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:sbi:unlinked-refund"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "sbi-test-a",
+          "kind": "unclassified",
+          "direction": "credit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [
+          "unlinked-refund"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "sbi-borrowed-money",
+      "bank": "sbi",
+      "split": "evaluation",
+      "family": "sbi-loan-credit",
+      "scenario": "borrowed-money",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "sbi-test-a",
+          "bank": "sbi",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-SBI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | SBI | loan disbursement | INR 678.90 | account XX1111 | credit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-sbi-19"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:sbi:borrowed-money"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "sbi-test-a",
+          "kind": "loan",
+          "direction": "credit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "sbi-credit-card-repayment",
+      "bank": "sbi",
+      "split": "evaluation",
+      "family": "sbi-card-repayment",
+      "scenario": "credit-card-repayment",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "sbi-test-a",
+          "bank": "sbi",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-SBI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | SBI | credit card repayment | INR 678.90 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-sbi-20"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:sbi:credit-card-repayment"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "sbi-test-a",
+          "kind": "repayment",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "sbi-reimbursement",
+      "bank": "sbi",
+      "split": "evaluation",
+      "family": "sbi-shared-purchase-repayment",
+      "scenario": "reimbursement",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "sbi-test-a",
+          "bank": "sbi",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-SBI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | SBI | repayment of another person share already excluded from spending | INR 678.90 | account XX1111 | credit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-sbi-21"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:sbi:reimbursement"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "sbi-test-a",
+          "kind": "reimbursement",
+          "direction": "credit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "sbi-unrelated",
+      "bank": "sbi",
+      "split": "evaluation",
+      "family": "sbi-personal-message",
+      "scenario": "unrelated",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "sbi-test-a",
+          "bank": "sbi",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-SBI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Meet at the Example Cafe tomorrow. No financial evidence."
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:sbi:unrelated"
+      },
+      "expected": {
+        "disposition": "ignore",
+        "record": null,
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "sbi-untrusted-sender",
+      "bank": "sbi",
+      "split": "evaluation",
+      "family": "sbi-sender-impersonation",
+      "scenario": "untrusted-sender",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "sbi-test-a",
+          "bank": "sbi",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-UNKNOWN",
+        "parts": [
+          "SYNTHETIC TEST ONLY | SBI | purchase | INR 678.90 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-sbi-23"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:sbi:untrusted-sender"
+      },
+      "expected": {
+        "disposition": "ignore",
+        "record": null,
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "sbi-malformed-amount",
+      "bank": "sbi",
+      "split": "evaluation",
+      "family": "sbi-ambiguous-amount",
+      "scenario": "malformed-amount",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "sbi-test-a",
+          "bank": "sbi",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-SBI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | SBI | purchase | INR 1,2.345 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-sbi-24"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:sbi:malformed-amount"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": null,
+        "reviewReasons": [
+          "invalid-amount"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "hdfc-completed-upi",
+      "bank": "hdfc",
+      "split": "development",
+      "family": "hdfc-upi-purchase",
+      "scenario": "completed-upi",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "hdfc-test-a",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-HDFC",
+        "parts": [
+          "SYNTHETIC TEST ONLY | HDFC Bank | UPI purchase | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-hdfc-0"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:hdfc:completed-upi"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "hdfc-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 12345
+      }
+    },
+    {
+      "id": "hdfc-duplicate-delivery",
+      "bank": "hdfc",
+      "split": "development",
+      "family": "hdfc-upi-purchase",
+      "scenario": "duplicate-delivery",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "hdfc-test-a",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-HDFC",
+        "parts": [
+          "SYNTHETIC TEST ONLY | HDFC Bank | UPI purchase | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-hdfc-0"
+        ],
+        "receiptAt": "2026-12-01T06:31:02.000Z",
+        "firstReadAt": "2026-12-01T06:31:03.000Z",
+        "identity": "test:hdfc:completed-upi"
+      },
+      "expected": {
+        "disposition": "duplicate",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "hdfc-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0,
+        "duplicateOf": "hdfc-completed-upi"
+      }
+    },
+    {
+      "id": "hdfc-unknown-purpose",
+      "bank": "hdfc",
+      "split": "development",
+      "family": "hdfc-generic-debit",
+      "scenario": "unknown-purpose",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "hdfc-test-a",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-HDFC",
+        "parts": [
+          "SYNTHETIC TEST ONLY | HDFC Bank | purpose unspecified | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-hdfc-2"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:hdfc:unknown-purpose"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "hdfc-test-a",
+          "kind": "unclassified",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [
+          "unknown-purpose"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "hdfc-income",
+      "bank": "hdfc",
+      "split": "development",
+      "family": "hdfc-salary",
+      "scenario": "income",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "hdfc-test-a",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-HDFC",
+        "parts": [
+          "SYNTHETIC TEST ONLY | HDFC Bank | salary income | INR 123.45 | account XX1111 | credit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-hdfc-3"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:hdfc:income"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "hdfc-test-a",
+          "kind": "income",
+          "direction": "credit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "hdfc-own-transfer",
+      "bank": "hdfc",
+      "split": "development",
+      "family": "hdfc-self-transfer",
+      "scenario": "own-transfer",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "hdfc-test-a",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-HDFC",
+        "parts": [
+          "SYNTHETIC TEST ONLY | HDFC Bank | transfer between own accounts | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-hdfc-4"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:hdfc:own-transfer"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "hdfc-test-a",
+          "kind": "own-transfer",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "hdfc-pending",
+      "bank": "hdfc",
+      "split": "development",
+      "family": "hdfc-pending-payment",
+      "scenario": "pending",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "hdfc-test-a",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-HDFC",
+        "parts": [
+          "SYNTHETIC TEST ONLY | HDFC Bank | purchase | INR 123.45 | account XX1111 | debit | pending | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-hdfc-5"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:hdfc:pending"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "hdfc-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "pending",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "hdfc-failed",
+      "bank": "hdfc",
+      "split": "development",
+      "family": "hdfc-failed-payment",
+      "scenario": "failed",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "hdfc-test-a",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-HDFC",
+        "parts": [
+          "SYNTHETIC TEST ONLY | HDFC Bank | purchase | INR 123.45 | account XX1111 | debit | failed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-hdfc-6"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:hdfc:failed"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "hdfc-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "failed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "hdfc-reversal",
+      "bank": "hdfc",
+      "split": "development",
+      "family": "hdfc-reversed-payment",
+      "scenario": "reversal",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "hdfc-test-a",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-HDFC",
+        "parts": [
+          "SYNTHETIC TEST ONLY | HDFC Bank | purchase | INR 123.45 | account XX1111 | debit | reversed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-hdfc-7"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:hdfc:reversal"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "hdfc-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "reversed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "hdfc-unknown-time",
+      "bank": "hdfc",
+      "split": "development",
+      "family": "hdfc-missing-time",
+      "scenario": "unknown-time",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "hdfc-test-a",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-HDFC",
+        "parts": [
+          "SYNTHETIC TEST ONLY | HDFC Bank | purchase | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=UNKNOWN | ref=TEST-hdfc-8"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:hdfc:unknown-time"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "hdfc-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": null
+        },
+        "reviewReasons": [
+          "unknown-time"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "hdfc-unknown-account",
+      "bank": "hdfc",
+      "split": "development",
+      "family": "hdfc-unmatched-account",
+      "scenario": "unknown-account",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "hdfc-test-a",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-HDFC",
+        "parts": [
+          "SYNTHETIC TEST ONLY | HDFC Bank | purchase | INR 123.45 | account XX9999 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-hdfc-9"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:hdfc:unknown-account"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": null,
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [
+          "unknown-account"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "hdfc-last-four-collision",
+      "bank": "hdfc",
+      "split": "development",
+      "family": "hdfc-account-collision",
+      "scenario": "last-four-collision",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "hdfc-test-a",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        },
+        {
+          "id": "hdfc-test-b",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-HDFC",
+        "parts": [
+          "SYNTHETIC TEST ONLY | HDFC Bank | purchase | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-hdfc-10"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:hdfc:last-four-collision"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": null,
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [
+          "ambiguous-account"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "hdfc-multipart",
+      "bank": "hdfc",
+      "split": "development",
+      "family": "hdfc-multipart-payment",
+      "scenario": "multipart",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "hdfc-test-a",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-HDFC",
+        "parts": [
+          "SYNTHETIC TEST ONLY | HDFC Bank | UPI purchase | INR 123.45 | account XX1111 | debit |",
+          " completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-hdfc-11"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:hdfc:multipart"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "hdfc-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 12345
+      }
+    },
+    {
+      "id": "hdfc-midnight-boundary",
+      "bank": "hdfc",
+      "split": "development",
+      "family": "hdfc-midnight-payment",
+      "scenario": "midnight-boundary",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "hdfc-test-a",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-HDFC",
+        "parts": [
+          "SYNTHETIC TEST ONLY | HDFC Bank | purchase | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-11-30T18:30:00.000Z | ref=TEST-hdfc-12"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:hdfc:midnight-boundary"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "hdfc-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-11-30T18:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 12345
+      }
+    },
+    {
+      "id": "hdfc-completed-bank-purchase",
+      "bank": "hdfc",
+      "split": "evaluation",
+      "family": "hdfc-bank-purchase",
+      "scenario": "completed-bank-purchase",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "hdfc-test-a",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-HDFC",
+        "parts": [
+          "SYNTHETIC TEST ONLY | HDFC Bank | bank purchase | INR 678.90 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-hdfc-13"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:hdfc:completed-bank-purchase"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "hdfc-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 67890
+      }
+    },
+    {
+      "id": "hdfc-delayed-receipt",
+      "bank": "hdfc",
+      "split": "evaluation",
+      "family": "hdfc-late-payment",
+      "scenario": "delayed-receipt",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "hdfc-test-a",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-HDFC",
+        "parts": [
+          "SYNTHETIC TEST ONLY | HDFC Bank | purchase | INR 678.90 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-11-30T06:30:00.000Z | ref=TEST-hdfc-14"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:hdfc:delayed-receipt"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "hdfc-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-11-30T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 67890
+      }
+    },
+    {
+      "id": "hdfc-monday-boundary",
+      "bank": "hdfc",
+      "split": "evaluation",
+      "family": "hdfc-week-rollover",
+      "scenario": "monday-boundary",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "hdfc-test-a",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-HDFC",
+        "parts": [
+          "SYNTHETIC TEST ONLY | HDFC Bank | purchase | INR 678.90 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-11-29T18:29:59.000Z | ref=TEST-hdfc-15"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:hdfc:monday-boundary"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "hdfc-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-11-29T18:29:59.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 67890
+      }
+    },
+    {
+      "id": "hdfc-month-boundary",
+      "bank": "hdfc",
+      "split": "evaluation",
+      "family": "hdfc-month-rollover",
+      "scenario": "month-boundary",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "hdfc-test-a",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-HDFC",
+        "parts": [
+          "SYNTHETIC TEST ONLY | HDFC Bank | purchase | INR 678.90 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-11-30T18:29:59.000Z | ref=TEST-hdfc-16"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:hdfc:month-boundary"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "hdfc-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-11-30T18:29:59.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 67890
+      }
+    },
+    {
+      "id": "hdfc-unknown-credit",
+      "bank": "hdfc",
+      "split": "evaluation",
+      "family": "hdfc-generic-credit",
+      "scenario": "unknown-credit",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "hdfc-test-a",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-HDFC",
+        "parts": [
+          "SYNTHETIC TEST ONLY | HDFC Bank | purpose unspecified | INR 678.90 | account XX1111 | credit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-hdfc-17"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:hdfc:unknown-credit"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "hdfc-test-a",
+          "kind": "unclassified",
+          "direction": "credit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [
+          "unknown-purpose"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "hdfc-unlinked-refund",
+      "bank": "hdfc",
+      "split": "evaluation",
+      "family": "hdfc-refund-without-purchase",
+      "scenario": "unlinked-refund",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "hdfc-test-a",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-HDFC",
+        "parts": [
+          "SYNTHETIC TEST ONLY | HDFC Bank | refund; original purchase unavailable | INR 678.90 | account XX1111 | credit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-hdfc-18"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:hdfc:unlinked-refund"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "hdfc-test-a",
+          "kind": "unclassified",
+          "direction": "credit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [
+          "unlinked-refund"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "hdfc-borrowed-money",
+      "bank": "hdfc",
+      "split": "evaluation",
+      "family": "hdfc-loan-credit",
+      "scenario": "borrowed-money",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "hdfc-test-a",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-HDFC",
+        "parts": [
+          "SYNTHETIC TEST ONLY | HDFC Bank | loan disbursement | INR 678.90 | account XX1111 | credit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-hdfc-19"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:hdfc:borrowed-money"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "hdfc-test-a",
+          "kind": "loan",
+          "direction": "credit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "hdfc-credit-card-repayment",
+      "bank": "hdfc",
+      "split": "evaluation",
+      "family": "hdfc-card-repayment",
+      "scenario": "credit-card-repayment",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "hdfc-test-a",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-HDFC",
+        "parts": [
+          "SYNTHETIC TEST ONLY | HDFC Bank | credit card repayment | INR 678.90 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-hdfc-20"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:hdfc:credit-card-repayment"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "hdfc-test-a",
+          "kind": "repayment",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "hdfc-reimbursement",
+      "bank": "hdfc",
+      "split": "evaluation",
+      "family": "hdfc-shared-purchase-repayment",
+      "scenario": "reimbursement",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "hdfc-test-a",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-HDFC",
+        "parts": [
+          "SYNTHETIC TEST ONLY | HDFC Bank | repayment of another person share already excluded from spending | INR 678.90 | account XX1111 | credit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-hdfc-21"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:hdfc:reimbursement"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "hdfc-test-a",
+          "kind": "reimbursement",
+          "direction": "credit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "hdfc-unrelated",
+      "bank": "hdfc",
+      "split": "evaluation",
+      "family": "hdfc-personal-message",
+      "scenario": "unrelated",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "hdfc-test-a",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-HDFC",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Meet at the Example Cafe tomorrow. No financial evidence."
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:hdfc:unrelated"
+      },
+      "expected": {
+        "disposition": "ignore",
+        "record": null,
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "hdfc-untrusted-sender",
+      "bank": "hdfc",
+      "split": "evaluation",
+      "family": "hdfc-sender-impersonation",
+      "scenario": "untrusted-sender",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "hdfc-test-a",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-UNKNOWN",
+        "parts": [
+          "SYNTHETIC TEST ONLY | HDFC Bank | purchase | INR 678.90 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-hdfc-23"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:hdfc:untrusted-sender"
+      },
+      "expected": {
+        "disposition": "ignore",
+        "record": null,
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "hdfc-malformed-amount",
+      "bank": "hdfc",
+      "split": "evaluation",
+      "family": "hdfc-ambiguous-amount",
+      "scenario": "malformed-amount",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "hdfc-test-a",
+          "bank": "hdfc",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-HDFC",
+        "parts": [
+          "SYNTHETIC TEST ONLY | HDFC Bank | purchase | INR 1,2.345 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-hdfc-24"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:hdfc:malformed-amount"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": null,
+        "reviewReasons": [
+          "invalid-amount"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "icici-completed-upi",
+      "bank": "icici",
+      "split": "development",
+      "family": "icici-upi-purchase",
+      "scenario": "completed-upi",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "icici-test-a",
+          "bank": "icici",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-ICICI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | ICICI Bank | UPI purchase | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-icici-0"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:icici:completed-upi"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "icici-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 12345
+      }
+    },
+    {
+      "id": "icici-duplicate-delivery",
+      "bank": "icici",
+      "split": "development",
+      "family": "icici-upi-purchase",
+      "scenario": "duplicate-delivery",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "icici-test-a",
+          "bank": "icici",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-ICICI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | ICICI Bank | UPI purchase | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-icici-0"
+        ],
+        "receiptAt": "2026-12-01T06:31:02.000Z",
+        "firstReadAt": "2026-12-01T06:31:03.000Z",
+        "identity": "test:icici:completed-upi"
+      },
+      "expected": {
+        "disposition": "duplicate",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "icici-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0,
+        "duplicateOf": "icici-completed-upi"
+      }
+    },
+    {
+      "id": "icici-unknown-purpose",
+      "bank": "icici",
+      "split": "development",
+      "family": "icici-generic-debit",
+      "scenario": "unknown-purpose",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "icici-test-a",
+          "bank": "icici",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-ICICI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | ICICI Bank | purpose unspecified | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-icici-2"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:icici:unknown-purpose"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "icici-test-a",
+          "kind": "unclassified",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [
+          "unknown-purpose"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "icici-income",
+      "bank": "icici",
+      "split": "development",
+      "family": "icici-salary",
+      "scenario": "income",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "icici-test-a",
+          "bank": "icici",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-ICICI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | ICICI Bank | salary income | INR 123.45 | account XX1111 | credit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-icici-3"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:icici:income"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "icici-test-a",
+          "kind": "income",
+          "direction": "credit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "icici-own-transfer",
+      "bank": "icici",
+      "split": "development",
+      "family": "icici-self-transfer",
+      "scenario": "own-transfer",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "icici-test-a",
+          "bank": "icici",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-ICICI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | ICICI Bank | transfer between own accounts | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-icici-4"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:icici:own-transfer"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "icici-test-a",
+          "kind": "own-transfer",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "icici-pending",
+      "bank": "icici",
+      "split": "development",
+      "family": "icici-pending-payment",
+      "scenario": "pending",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "icici-test-a",
+          "bank": "icici",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-ICICI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | ICICI Bank | purchase | INR 123.45 | account XX1111 | debit | pending | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-icici-5"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:icici:pending"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "icici-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "pending",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "icici-failed",
+      "bank": "icici",
+      "split": "development",
+      "family": "icici-failed-payment",
+      "scenario": "failed",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "icici-test-a",
+          "bank": "icici",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-ICICI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | ICICI Bank | purchase | INR 123.45 | account XX1111 | debit | failed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-icici-6"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:icici:failed"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "icici-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "failed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "icici-reversal",
+      "bank": "icici",
+      "split": "development",
+      "family": "icici-reversed-payment",
+      "scenario": "reversal",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "icici-test-a",
+          "bank": "icici",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-ICICI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | ICICI Bank | purchase | INR 123.45 | account XX1111 | debit | reversed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-icici-7"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:icici:reversal"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "icici-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "reversed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "icici-unknown-time",
+      "bank": "icici",
+      "split": "development",
+      "family": "icici-missing-time",
+      "scenario": "unknown-time",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "icici-test-a",
+          "bank": "icici",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-ICICI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | ICICI Bank | purchase | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=UNKNOWN | ref=TEST-icici-8"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:icici:unknown-time"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "icici-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": null
+        },
+        "reviewReasons": [
+          "unknown-time"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "icici-unknown-account",
+      "bank": "icici",
+      "split": "development",
+      "family": "icici-unmatched-account",
+      "scenario": "unknown-account",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "icici-test-a",
+          "bank": "icici",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-ICICI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | ICICI Bank | purchase | INR 123.45 | account XX9999 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-icici-9"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:icici:unknown-account"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": null,
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [
+          "unknown-account"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "icici-last-four-collision",
+      "bank": "icici",
+      "split": "development",
+      "family": "icici-account-collision",
+      "scenario": "last-four-collision",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "icici-test-a",
+          "bank": "icici",
+          "lastFour": "1111"
+        },
+        {
+          "id": "icici-test-b",
+          "bank": "icici",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-ICICI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | ICICI Bank | purchase | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-icici-10"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:icici:last-four-collision"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": null,
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [
+          "ambiguous-account"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "icici-multipart",
+      "bank": "icici",
+      "split": "development",
+      "family": "icici-multipart-payment",
+      "scenario": "multipart",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "icici-test-a",
+          "bank": "icici",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-ICICI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | ICICI Bank | UPI purchase | INR 123.45 | account XX1111 | debit |",
+          " completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-icici-11"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:icici:multipart"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "icici-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 12345
+      }
+    },
+    {
+      "id": "icici-midnight-boundary",
+      "bank": "icici",
+      "split": "development",
+      "family": "icici-midnight-payment",
+      "scenario": "midnight-boundary",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "icici-test-a",
+          "bank": "icici",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-ICICI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | ICICI Bank | purchase | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-11-30T18:30:00.000Z | ref=TEST-icici-12"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:icici:midnight-boundary"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "icici-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-11-30T18:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 12345
+      }
+    },
+    {
+      "id": "icici-completed-bank-purchase",
+      "bank": "icici",
+      "split": "evaluation",
+      "family": "icici-bank-purchase",
+      "scenario": "completed-bank-purchase",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "icici-test-a",
+          "bank": "icici",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-ICICI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | ICICI Bank | bank purchase | INR 678.90 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-icici-13"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:icici:completed-bank-purchase"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "icici-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 67890
+      }
+    },
+    {
+      "id": "icici-delayed-receipt",
+      "bank": "icici",
+      "split": "evaluation",
+      "family": "icici-late-payment",
+      "scenario": "delayed-receipt",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "icici-test-a",
+          "bank": "icici",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-ICICI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | ICICI Bank | purchase | INR 678.90 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-11-30T06:30:00.000Z | ref=TEST-icici-14"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:icici:delayed-receipt"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "icici-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-11-30T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 67890
+      }
+    },
+    {
+      "id": "icici-monday-boundary",
+      "bank": "icici",
+      "split": "evaluation",
+      "family": "icici-week-rollover",
+      "scenario": "monday-boundary",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "icici-test-a",
+          "bank": "icici",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-ICICI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | ICICI Bank | purchase | INR 678.90 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-11-29T18:29:59.000Z | ref=TEST-icici-15"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:icici:monday-boundary"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "icici-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-11-29T18:29:59.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 67890
+      }
+    },
+    {
+      "id": "icici-month-boundary",
+      "bank": "icici",
+      "split": "evaluation",
+      "family": "icici-month-rollover",
+      "scenario": "month-boundary",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "icici-test-a",
+          "bank": "icici",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-ICICI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | ICICI Bank | purchase | INR 678.90 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-11-30T18:29:59.000Z | ref=TEST-icici-16"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:icici:month-boundary"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "icici-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-11-30T18:29:59.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 67890
+      }
+    },
+    {
+      "id": "icici-unknown-credit",
+      "bank": "icici",
+      "split": "evaluation",
+      "family": "icici-generic-credit",
+      "scenario": "unknown-credit",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "icici-test-a",
+          "bank": "icici",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-ICICI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | ICICI Bank | purpose unspecified | INR 678.90 | account XX1111 | credit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-icici-17"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:icici:unknown-credit"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "icici-test-a",
+          "kind": "unclassified",
+          "direction": "credit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [
+          "unknown-purpose"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "icici-unlinked-refund",
+      "bank": "icici",
+      "split": "evaluation",
+      "family": "icici-refund-without-purchase",
+      "scenario": "unlinked-refund",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "icici-test-a",
+          "bank": "icici",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-ICICI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | ICICI Bank | refund; original purchase unavailable | INR 678.90 | account XX1111 | credit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-icici-18"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:icici:unlinked-refund"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "icici-test-a",
+          "kind": "unclassified",
+          "direction": "credit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [
+          "unlinked-refund"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "icici-borrowed-money",
+      "bank": "icici",
+      "split": "evaluation",
+      "family": "icici-loan-credit",
+      "scenario": "borrowed-money",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "icici-test-a",
+          "bank": "icici",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-ICICI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | ICICI Bank | loan disbursement | INR 678.90 | account XX1111 | credit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-icici-19"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:icici:borrowed-money"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "icici-test-a",
+          "kind": "loan",
+          "direction": "credit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "icici-credit-card-repayment",
+      "bank": "icici",
+      "split": "evaluation",
+      "family": "icici-card-repayment",
+      "scenario": "credit-card-repayment",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "icici-test-a",
+          "bank": "icici",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-ICICI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | ICICI Bank | credit card repayment | INR 678.90 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-icici-20"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:icici:credit-card-repayment"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "icici-test-a",
+          "kind": "repayment",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "icici-reimbursement",
+      "bank": "icici",
+      "split": "evaluation",
+      "family": "icici-shared-purchase-repayment",
+      "scenario": "reimbursement",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "icici-test-a",
+          "bank": "icici",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-ICICI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | ICICI Bank | repayment of another person share already excluded from spending | INR 678.90 | account XX1111 | credit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-icici-21"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:icici:reimbursement"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "icici-test-a",
+          "kind": "reimbursement",
+          "direction": "credit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "icici-unrelated",
+      "bank": "icici",
+      "split": "evaluation",
+      "family": "icici-personal-message",
+      "scenario": "unrelated",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "icici-test-a",
+          "bank": "icici",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-ICICI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Meet at the Example Cafe tomorrow. No financial evidence."
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:icici:unrelated"
+      },
+      "expected": {
+        "disposition": "ignore",
+        "record": null,
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "icici-untrusted-sender",
+      "bank": "icici",
+      "split": "evaluation",
+      "family": "icici-sender-impersonation",
+      "scenario": "untrusted-sender",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "icici-test-a",
+          "bank": "icici",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-UNKNOWN",
+        "parts": [
+          "SYNTHETIC TEST ONLY | ICICI Bank | purchase | INR 678.90 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-icici-23"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:icici:untrusted-sender"
+      },
+      "expected": {
+        "disposition": "ignore",
+        "record": null,
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "icici-malformed-amount",
+      "bank": "icici",
+      "split": "evaluation",
+      "family": "icici-ambiguous-amount",
+      "scenario": "malformed-amount",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "icici-test-a",
+          "bank": "icici",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-ICICI",
+        "parts": [
+          "SYNTHETIC TEST ONLY | ICICI Bank | purchase | INR 1,2.345 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-icici-24"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:icici:malformed-amount"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": null,
+        "reviewReasons": [
+          "invalid-amount"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "axis-completed-upi",
+      "bank": "axis",
+      "split": "development",
+      "family": "axis-upi-purchase",
+      "scenario": "completed-upi",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "axis-test-a",
+          "bank": "axis",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-AXIS",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Axis Bank | UPI purchase | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-axis-0"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:axis:completed-upi"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "axis-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 12345
+      }
+    },
+    {
+      "id": "axis-duplicate-delivery",
+      "bank": "axis",
+      "split": "development",
+      "family": "axis-upi-purchase",
+      "scenario": "duplicate-delivery",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "axis-test-a",
+          "bank": "axis",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-AXIS",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Axis Bank | UPI purchase | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-axis-0"
+        ],
+        "receiptAt": "2026-12-01T06:31:02.000Z",
+        "firstReadAt": "2026-12-01T06:31:03.000Z",
+        "identity": "test:axis:completed-upi"
+      },
+      "expected": {
+        "disposition": "duplicate",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "axis-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0,
+        "duplicateOf": "axis-completed-upi"
+      }
+    },
+    {
+      "id": "axis-unknown-purpose",
+      "bank": "axis",
+      "split": "development",
+      "family": "axis-generic-debit",
+      "scenario": "unknown-purpose",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "axis-test-a",
+          "bank": "axis",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-AXIS",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Axis Bank | purpose unspecified | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-axis-2"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:axis:unknown-purpose"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "axis-test-a",
+          "kind": "unclassified",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [
+          "unknown-purpose"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "axis-income",
+      "bank": "axis",
+      "split": "development",
+      "family": "axis-salary",
+      "scenario": "income",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "axis-test-a",
+          "bank": "axis",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-AXIS",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Axis Bank | salary income | INR 123.45 | account XX1111 | credit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-axis-3"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:axis:income"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "axis-test-a",
+          "kind": "income",
+          "direction": "credit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "axis-own-transfer",
+      "bank": "axis",
+      "split": "development",
+      "family": "axis-self-transfer",
+      "scenario": "own-transfer",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "axis-test-a",
+          "bank": "axis",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-AXIS",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Axis Bank | transfer between own accounts | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-axis-4"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:axis:own-transfer"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "axis-test-a",
+          "kind": "own-transfer",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "axis-pending",
+      "bank": "axis",
+      "split": "development",
+      "family": "axis-pending-payment",
+      "scenario": "pending",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "axis-test-a",
+          "bank": "axis",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-AXIS",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Axis Bank | purchase | INR 123.45 | account XX1111 | debit | pending | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-axis-5"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:axis:pending"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "axis-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "pending",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "axis-failed",
+      "bank": "axis",
+      "split": "development",
+      "family": "axis-failed-payment",
+      "scenario": "failed",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "axis-test-a",
+          "bank": "axis",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-AXIS",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Axis Bank | purchase | INR 123.45 | account XX1111 | debit | failed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-axis-6"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:axis:failed"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "axis-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "failed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "axis-reversal",
+      "bank": "axis",
+      "split": "development",
+      "family": "axis-reversed-payment",
+      "scenario": "reversal",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "axis-test-a",
+          "bank": "axis",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-AXIS",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Axis Bank | purchase | INR 123.45 | account XX1111 | debit | reversed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-axis-7"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:axis:reversal"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "axis-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "reversed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "axis-unknown-time",
+      "bank": "axis",
+      "split": "development",
+      "family": "axis-missing-time",
+      "scenario": "unknown-time",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "axis-test-a",
+          "bank": "axis",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-AXIS",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Axis Bank | purchase | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=UNKNOWN | ref=TEST-axis-8"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:axis:unknown-time"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "axis-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": null
+        },
+        "reviewReasons": [
+          "unknown-time"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "axis-unknown-account",
+      "bank": "axis",
+      "split": "development",
+      "family": "axis-unmatched-account",
+      "scenario": "unknown-account",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "axis-test-a",
+          "bank": "axis",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-AXIS",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Axis Bank | purchase | INR 123.45 | account XX9999 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-axis-9"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:axis:unknown-account"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": null,
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [
+          "unknown-account"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "axis-last-four-collision",
+      "bank": "axis",
+      "split": "development",
+      "family": "axis-account-collision",
+      "scenario": "last-four-collision",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "axis-test-a",
+          "bank": "axis",
+          "lastFour": "1111"
+        },
+        {
+          "id": "axis-test-b",
+          "bank": "axis",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-AXIS",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Axis Bank | purchase | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-axis-10"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:axis:last-four-collision"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": null,
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [
+          "ambiguous-account"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "axis-multipart",
+      "bank": "axis",
+      "split": "development",
+      "family": "axis-multipart-payment",
+      "scenario": "multipart",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "axis-test-a",
+          "bank": "axis",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-AXIS",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Axis Bank | UPI purchase | INR 123.45 | account XX1111 | debit | co",
+          "mpleted | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-axis-11"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:axis:multipart"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "axis-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 12345
+      }
+    },
+    {
+      "id": "axis-midnight-boundary",
+      "bank": "axis",
+      "split": "development",
+      "family": "axis-midnight-payment",
+      "scenario": "midnight-boundary",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "axis-test-a",
+          "bank": "axis",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-AXIS",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Axis Bank | purchase | INR 123.45 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-11-30T18:30:00.000Z | ref=TEST-axis-12"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:axis:midnight-boundary"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 12345,
+          "recipient": "Example Merchant",
+          "accountId": "axis-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-11-30T18:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 12345
+      }
+    },
+    {
+      "id": "axis-completed-bank-purchase",
+      "bank": "axis",
+      "split": "evaluation",
+      "family": "axis-bank-purchase",
+      "scenario": "completed-bank-purchase",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "axis-test-a",
+          "bank": "axis",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-AXIS",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Axis Bank | bank purchase | INR 678.90 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-axis-13"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:axis:completed-bank-purchase"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "axis-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 67890
+      }
+    },
+    {
+      "id": "axis-delayed-receipt",
+      "bank": "axis",
+      "split": "evaluation",
+      "family": "axis-late-payment",
+      "scenario": "delayed-receipt",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "axis-test-a",
+          "bank": "axis",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-AXIS",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Axis Bank | purchase | INR 678.90 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-11-30T06:30:00.000Z | ref=TEST-axis-14"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:axis:delayed-receipt"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "axis-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-11-30T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 67890
+      }
+    },
+    {
+      "id": "axis-monday-boundary",
+      "bank": "axis",
+      "split": "evaluation",
+      "family": "axis-week-rollover",
+      "scenario": "monday-boundary",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "axis-test-a",
+          "bank": "axis",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-AXIS",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Axis Bank | purchase | INR 678.90 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-11-29T18:29:59.000Z | ref=TEST-axis-15"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:axis:monday-boundary"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "axis-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-11-29T18:29:59.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 67890
+      }
+    },
+    {
+      "id": "axis-month-boundary",
+      "bank": "axis",
+      "split": "evaluation",
+      "family": "axis-month-rollover",
+      "scenario": "month-boundary",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "axis-test-a",
+          "bank": "axis",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-AXIS",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Axis Bank | purchase | INR 678.90 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-11-30T18:29:59.000Z | ref=TEST-axis-16"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:axis:month-boundary"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "axis-test-a",
+          "kind": "spending",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-11-30T18:29:59.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 67890
+      }
+    },
+    {
+      "id": "axis-unknown-credit",
+      "bank": "axis",
+      "split": "evaluation",
+      "family": "axis-generic-credit",
+      "scenario": "unknown-credit",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "axis-test-a",
+          "bank": "axis",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-AXIS",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Axis Bank | purpose unspecified | INR 678.90 | account XX1111 | credit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-axis-17"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:axis:unknown-credit"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "axis-test-a",
+          "kind": "unclassified",
+          "direction": "credit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [
+          "unknown-purpose"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "axis-unlinked-refund",
+      "bank": "axis",
+      "split": "evaluation",
+      "family": "axis-refund-without-purchase",
+      "scenario": "unlinked-refund",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "axis-test-a",
+          "bank": "axis",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-AXIS",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Axis Bank | refund; original purchase unavailable | INR 678.90 | account XX1111 | credit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-axis-18"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:axis:unlinked-refund"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "axis-test-a",
+          "kind": "unclassified",
+          "direction": "credit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [
+          "unlinked-refund"
+        ],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "axis-borrowed-money",
+      "bank": "axis",
+      "split": "evaluation",
+      "family": "axis-loan-credit",
+      "scenario": "borrowed-money",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "axis-test-a",
+          "bank": "axis",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-AXIS",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Axis Bank | loan disbursement | INR 678.90 | account XX1111 | credit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-axis-19"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:axis:borrowed-money"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "axis-test-a",
+          "kind": "loan",
+          "direction": "credit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "axis-credit-card-repayment",
+      "bank": "axis",
+      "split": "evaluation",
+      "family": "axis-card-repayment",
+      "scenario": "credit-card-repayment",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "axis-test-a",
+          "bank": "axis",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-AXIS",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Axis Bank | credit card repayment | INR 678.90 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-axis-20"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:axis:credit-card-repayment"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "axis-test-a",
+          "kind": "repayment",
+          "direction": "debit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "axis-reimbursement",
+      "bank": "axis",
+      "split": "evaluation",
+      "family": "axis-shared-purchase-repayment",
+      "scenario": "reimbursement",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "axis-test-a",
+          "bank": "axis",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-AXIS",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Axis Bank | repayment of another person share already excluded from spending | INR 678.90 | account XX1111 | credit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-axis-21"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:axis:reimbursement"
+      },
+      "expected": {
+        "disposition": "record",
+        "record": {
+          "amountPaise": 67890,
+          "recipient": "Example Merchant",
+          "accountId": "axis-test-a",
+          "kind": "reimbursement",
+          "direction": "credit",
+          "status": "completed",
+          "occurredAt": "2026-12-01T06:30:00.000Z"
+        },
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "axis-unrelated",
+      "bank": "axis",
+      "split": "evaluation",
+      "family": "axis-personal-message",
+      "scenario": "unrelated",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "axis-test-a",
+          "bank": "axis",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-AXIS",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Meet at the Example Cafe tomorrow. No financial evidence."
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:axis:unrelated"
+      },
+      "expected": {
+        "disposition": "ignore",
+        "record": null,
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "axis-untrusted-sender",
+      "bank": "axis",
+      "split": "evaluation",
+      "family": "axis-sender-impersonation",
+      "scenario": "untrusted-sender",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "axis-test-a",
+          "bank": "axis",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-UNKNOWN",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Axis Bank | purchase | INR 678.90 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-axis-23"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:axis:untrusted-sender"
+      },
+      "expected": {
+        "disposition": "ignore",
+        "record": null,
+        "reviewReasons": [],
+        "spendingEffectPaise": 0
+      }
+    },
+    {
+      "id": "axis-malformed-amount",
+      "bank": "axis",
+      "split": "evaluation",
+      "family": "axis-ambiguous-amount",
+      "scenario": "malformed-amount",
+      "provenance": "synthetic-authored-for-wdm-not-bank-observed",
+      "knownAccounts": [
+        {
+          "id": "axis-test-a",
+          "bank": "axis",
+          "lastFour": "1111"
+        }
+      ],
+      "source": {
+        "sender": "TEST-AXIS",
+        "parts": [
+          "SYNTHETIC TEST ONLY | Axis Bank | purchase | INR 1,2.345 | account XX1111 | debit | completed | Example Merchant | paymentTime=2026-12-01T06:30:00.000Z | ref=TEST-axis-24"
+        ],
+        "receiptAt": "2026-12-01T06:30:02.000Z",
+        "firstReadAt": "2026-12-01T06:30:03.000Z",
+        "identity": "test:axis:malformed-amount"
+      },
+      "expected": {
+        "disposition": "review",
+        "record": null,
+        "reviewReasons": [
+          "invalid-amount"
+        ],
+        "spendingEffectPaise": 0
+      }
+    }
+  ]
+}

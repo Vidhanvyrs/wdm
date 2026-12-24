@@ -8,6 +8,7 @@
     "phase0": "node scripts/phase0-check.mjs",
     "preview:check": "node scripts/check-preview.mjs",
     "test:auth": "node --test tests/auth.test.mjs",
-    "test:ledger": "node --test tests/transactions.test.mjs"
+    "test:ledger": "node --test tests/transactions.test.mjs",
+    "test:fixtures": "node scripts/check-bank-fixtures.mjs && node --test tests/bank-fixtures.test.mjs"
   }
 }

@@ -13,6 +13,10 @@ Connect the existing second Home shortcut to a daily statement import flow. User
 - [ ] Reject or review mismatched account/date and unsupported formats without guessing missing financial details.
 - [ ] Cancelling preview does not change the ledger. Discard app-held source copies after processing by default.
 
+## Owner scope clarification
+
+Owner-confirmed initial document parser targets: ICICI Bank, HDFC Bank, Axis Bank and SBI. Account details are user-entered independently of this list. Uploaded statements are a recovery path for transactions missed by message tracking; qualify each actual CSV/PDF layout before claiming it can be parsed.
+
 ## Dependencies
 
 - `protected-ledger`

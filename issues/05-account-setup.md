@@ -13,6 +13,10 @@ The development ledger starts with illustrative accounts. Add a real setup flow 
 - [ ] Persist preferred scope and account edits; archive without removing history.
 - [ ] Keep account balance, income, and spending distinct; collect no bank credentials or full account numbers.
 
+## Owner scope clarification
+
+Owner clarification: users enter their own bank/account details. Allow bank names beyond ICICI/HDFC/Axis/SBI; the four-bank list applies to initial statement parsing and must not become an account-creation restriction. No bank connection or bank credentials are part of setup.
+
 ## Dependencies
 
 - `protected-ledger`

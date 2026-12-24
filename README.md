@@ -29,6 +29,7 @@ npm run check
 npm --prefix frontend run format:check
 npm run test:auth
 npm run test:ledger
+npm run test:fixtures
 node --test scripts/check-preview.test.mjs scripts/publish-issues.test.mjs
 ```
 
@@ -39,3 +40,5 @@ With the development server running, use `npm run preview:check` for public-page
 Start with [the issue index](issues/README.md) and [GitHub Issues](https://github.com/Vidhanvyrs/wdm/issues). GitHub tracks live status, ownership, and dependencies. Files in `issues/` record the initial scope and acceptance checks. The [phase plan](docs/implementation-phases.md) and [product requirements](docs/product-requirements.md) describe the overall behavior.
 
 Brand the product as **WDM Spend Manager**. The runtime copy check rejects the retired product descriptions. The original Stitch archive keeps its supplied filename as a design reference.
+
+The [synthetic bank-fixture contract](experiments/phase0/fixtures/README.md) defines proposed SMS coverage and acceptance targets for issue #4. Users enter their bank details themselves. Initial statement-format parsing targets ICICI, HDFC, Axis and SBI to reconcile transactions missed by message tracking. Fixture checks do not establish implemented document parsing or native SMS detection.
