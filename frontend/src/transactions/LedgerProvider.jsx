@@ -1,6 +1,6 @@
 import { useAlerts } from "./useAlerts";
 
-import { useSms } from "./sms";
+import { clearInbox, useSms } from "./sms";
 import {
   createContext,
   useCallback,
@@ -155,7 +155,11 @@ export function LedgerProvider({ userId = null, children }) {
         saveAccount: (input) => run(() => repository.saveAccount(input)),
         removeAccount: (id) => run(() => repository.archiveAccount(id)),
         setAccountId: (id) => run(() => repository.selectScope(id)),
-        reset: () => run(() => repository.reset()),
+        reset: () =>
+          run(async () => {
+            await clearInbox(userId);
+            return repository.reset();
+          }),
         loadSamples: () =>
           run(() =>
             repository.addSamples(sampleRecords(new Date().toISOString())),

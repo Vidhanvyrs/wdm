@@ -20,6 +20,23 @@ class LedgerStoreTest : AndroidTestCase() {
         check(prefs.edit().putString("owner", next).commit())
     }
 
+    fun testInboxReset() {
+        val a = UUID.randomUUID().toString()
+        val b = UUID.randomUUID().toString()
+        val item = org.json.JSONObject().put("id", "test")
+        for (id in listOf(a,b)) {
+            TestReceiver.configure(context, id)
+            TestReceiver.queue(context, id, "", item)
+        }
+        TestReceiver.clearInbox(context, a)
+        check(TestReceiver.queue(context, a, "") == "[]")
+        check(TestReceiver.owner(context) == b)
+        check(TestReceiver.queue(context, b, "") != "[]")
+        TestReceiver.clearInbox(context, b)
+        check(TestReceiver.owner(context) == "")
+        check(TestReceiver.queue(context, b, "", item) == "[]")
+    }
+
     fun testBackup() {
         val pass = UUID.randomUUID().toString()
         val data = backup("a",pass,"test",false)

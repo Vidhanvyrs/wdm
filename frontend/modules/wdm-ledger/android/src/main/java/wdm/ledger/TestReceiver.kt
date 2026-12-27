@@ -17,6 +17,12 @@ class TestReceiver : BroadcastReceiver() {
             consent(c).writeText(id)
         }
         @Synchronized fun owner(c: Context) = consent(c).let { if (it.exists()) it.readText() else "" }
+        @Synchronized fun clearInbox(c: Context, id: String) {
+            if (owner(c) == id) configure(c, "")
+            val db = LedgerStore(File(c.noBackupFilesDir, "inbox").apply { mkdirs() })
+            val row = db.access(id, null, null)
+            if (row["value"] != null) db.access(id, row["revision"], "[]")
+        }
         @Synchronized fun queue(c: Context, id: String, ack: String, item: JSONObject? = null): String {
             val db = LedgerStore(File(c.noBackupFilesDir, "inbox").apply { mkdirs() })
             val row = db.access(id, null, null)
@@ -39,11 +45,12 @@ class TestReceiver : BroadcastReceiver() {
         val body = parts.joinToString("") { it.messageBody ?: "" }
         if (!body.startsWith("SYNTHETIC TEST ONLY | SBI | ") || body.length > 2048) return
         val time = System.currentTimeMillis()
+        val id = owner(context)
+        if (id.isEmpty()) return
         val pending = goAsync()
         Thread {
             try {
-                val id = owner(context)
-                if (id.isNotEmpty()) queue(context, id, "", JSONObject().put("body", body)
+                queue(context, id, "", JSONObject().put("body", body)
                     .put("time", time).put("id", UUID.randomUUID().toString()))
             } catch (_: Exception) {
                 // Never include message content in diagnostics.

@@ -9,6 +9,11 @@ const bridge =
   __DEV__ && Platform.OS === "android"
     ? requireNativeModule("WdmLedger")
     : null;
+let generation = 0;
+export async function clearInbox(id) {
+  generation++;
+  if (bridge) await bridge.clearInbox(id);
+}
 export function useSms(repository, id, ready) {
   const [status, set] = useState("");
   useEffect(() => {
@@ -16,6 +21,7 @@ export function useSms(repository, id, ready) {
     let stopped = false,
       timer;
     async function drain() {
+      const current = generation;
       try {
         if ((await bridge.testOwner()) !== id) return;
         if (!(await P.check(P.PERMISSIONS.RECEIVE_SMS))) {
@@ -23,7 +29,7 @@ export function useSms(repository, id, ready) {
           return;
         }
         let list = JSON.parse(await bridge.queue(id, ""));
-        while (!stopped && list.length) {
+        while (!stopped && current === generation && list.length) {
           const item = list[0];
           const result = await repository.ingestSms({
             sender: "TEST-SBI",
@@ -31,7 +37,7 @@ export function useSms(repository, id, ready) {
             receiptAt: new Date(item.time).toISOString(),
             firstReadAt: new Date().toISOString(),
           });
-          if (stopped) return;
+          if (stopped || current !== generation) return;
           if (result.disposition !== "duplicate")
             set(
               result.disposition === "record"

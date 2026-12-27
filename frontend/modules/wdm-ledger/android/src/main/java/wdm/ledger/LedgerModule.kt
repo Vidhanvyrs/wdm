@@ -43,6 +43,9 @@ class LedgerModule : Module() {
         AsyncFunction("enableTest") { owner: String ->
             TestReceiver.configure(requireNotNull(appContext.reactContext), owner)
         }
+        AsyncFunction("clearInbox") { owner: String ->
+            TestReceiver.clearInbox(requireNotNull(appContext.reactContext), owner)
+        }
         AsyncFunction("testOwner") { ->
             TestReceiver.owner(requireNotNull(appContext.reactContext))
         }
