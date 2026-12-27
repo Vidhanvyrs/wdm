@@ -1,3 +1,4 @@
+import Reminders from "../transactions/Reminders";
 import { useState } from "react";
 import { View, Pressable, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
@@ -251,6 +252,7 @@ export default function AnalyticsScreen() {
         Recorded, classified entries only. Unassigned and pending transactions
         are excluded.
       </Type>
+      <Reminders />
       <Sheet
         title="Date range"
         visible={!!sheet}

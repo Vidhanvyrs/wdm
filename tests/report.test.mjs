@@ -19,3 +19,11 @@ test("monthly plans separate scopes, zero income and category collisions",()=>{
  assert.throws(()=>updatePlan(next,"cash",{item:{...item,id:"b"}}));
  assert.throws(()=>updatePlan(next,"all",{item}));
 });
+import {changeReminder} from "../frontend/src/transactions/reminders.mjs";
+test("one-time IST reminders validate dates and never add spending",()=>{
+ const item={id:"1",name:"Rent",date:"2027-01-01"};
+ const state=changeReminder({transactions:[]},item,clock);
+ assert.equal(state.reminders[0].at,"2027-01-01T03:30:00.000Z");
+ assert.throws(()=>changeReminder(state,{...item,date:"2027-02-30"},clock));
+ assert.deepEqual(changeReminder(state,{...item,remove:true},clock),{transactions:[],reminders:[]});
+});

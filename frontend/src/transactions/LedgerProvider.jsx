@@ -1,3 +1,5 @@
+import { useAlerts } from "./useAlerts";
+
 import { useSms } from "./sms";
 import {
   createContext,
@@ -18,6 +20,7 @@ import { sampleRecords } from "./samples.mjs";
 import { Type, Button } from "../ui/components";
 import { color } from "../ui/theme";
 
+const none = [];
 const Context = createContext(null);
 const empty = createEmptyLedger();
 export function LedgerProvider({ userId = null, children }) {
@@ -118,6 +121,7 @@ export function LedgerProvider({ userId = null, children }) {
       updateActivity((current) => ({ ...current, writes: current.writes - 1 }));
     }
   }
+  const alertStatus = useAlerts(snapshot ? snapshot.reminders || none : null);
   const smsStatus = useSms(repository, userId, !!snapshot);
   const state = snapshot || empty;
   const accounts = state.accounts.filter((account) => !account.archived);
@@ -139,6 +143,8 @@ export function LedgerProvider({ userId = null, children }) {
         clock,
         totals,
         retry: () => reload((n) => n + 1),
+        alertStatus,
+        saveReminder: (item) => run(() => repository.saveReminder(item)),
         savePlan: (scope, patch) =>
           run(() => repository.savePlan(scope, patch)),
         importRows: (rows, day) => run(() => repository.importRows(rows, day)),

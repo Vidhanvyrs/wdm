@@ -1,3 +1,4 @@
+import { changeReminder } from "./reminders.mjs";
 import { updatePlan } from "./report.mjs";
 import { reconcile } from "./statement.mjs";
 import { parseBankSms } from "./bank-sms.mjs";
@@ -66,6 +67,10 @@ export function createLedgerRepository(
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
+    saveReminder: (item) =>
+      change((state) =>
+        changeReminder(state, { ...item, id: item.id || id() }, now()),
+      ),
     savePlan: (scope, patch) =>
       change((state) => updatePlan(state, scope, patch)),
     importRows: (rows, day) =>

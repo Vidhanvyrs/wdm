@@ -1,3 +1,4 @@
+import Reminders from "../transactions/Reminders";
 import Statement from "../transactions/Statement";
 import { SmsControls } from "../transactions/sms";
 import { useState } from "react";
@@ -84,7 +85,7 @@ export default function HomeScreen() {
           <View>
             <IconButton
               name="notifications-outline"
-              label="Habit resolution notifications"
+              label="Reminders"
               onPress={() => setSheet("notifications")}
             />
             <View style={s.badge} />
@@ -291,7 +292,7 @@ export default function HomeScreen() {
           typeof sheet === "object" && sheet
             ? sheet.name
             : {
-                notifications: "Habit resolutions",
+                notifications: "Reminders",
                 sms: "SMS detection",
                 statement: "Upload daily statement",
                 categories: "Spending categories",
@@ -300,43 +301,7 @@ export default function HomeScreen() {
         visible={sheet !== null}
         onClose={() => setSheet(null)}
       >
-        {sheet === "notifications" && (
-          <>
-            <Type variant="small" style={{ color: color.muted }}>
-              Sample smart alerts to curb overspending
-            </Type>
-            {[
-              [
-                "Evening delivery cap",
-                "Late orders hit 38% of daily spend. Try a ₹150 evening limit.",
-                color.peach,
-              ],
-              [
-                "Friday split nudge",
-                "Review your share of group purchases before counting spending.",
-                color.lavender,
-              ],
-              [
-                "Daily pacing win",
-                "Your sample spending is below last week’s pace.",
-                color.mint,
-              ],
-            ].map(([title, body, backgroundColor]) => (
-              <View key={title} style={[common.card, { backgroundColor }]}>
-                <Type variant="title">{title}</Type>
-                <Type variant="small">{body}</Type>
-              </View>
-            ))}
-            <Button
-              onPress={() => {
-                setSheet(null);
-                router.replace("/settings");
-              }}
-            >
-              Manage notification rules
-            </Button>
-          </>
-        )}
+        {sheet === "notifications" && <Reminders />}
         {sheet === "sms" && <SmsControls smsStatus={smsStatus} />}
         {sheet === "statement" && <Statement close={() => setSheet(null)} />}
         {sheet === "categories" && (
