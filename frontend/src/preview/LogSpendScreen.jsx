@@ -233,8 +233,7 @@ export default function LogSpendScreen() {
         )}
       </View>
       <Type variant="tiny" style={{ textAlign: "center", color: color.muted }}>
-        Local demo workspace · This records a spend; it does not make a payment.
-        Records stay on this device.
+        WDM records a spend on this device. No payment is made.
       </Type>
       {saveError !== "" && (
         <Type variant="small" style={{ color: color.error }}>

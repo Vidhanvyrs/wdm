@@ -7,9 +7,10 @@ An Android-first spend manager for people in India. WDM shows daily, weekly, and
 - React Native and Expo screens based on the supplied Stitch designs, with a phone-width web preview.
 - Supabase email OTP authentication through Resend, protected financial routes, session restoration, and local sign-out.
 - Local manual spending, history, corrections, source timestamps, account selection, and integer-paise totals.
-- Illustrated empty states and a Home shortcut for the planned daily bank-statement import flow.
+- Local CSV recovery preview, reviewed imports, analytics, budgets, one-time reminders, local insights and editable Android speech drafts.
+- Android Keystore-encrypted ledger with [device verification](docs/implementation-decisions/issue-5-protected-ledger.md) and passphrase backups on Android 26+. Other platforms use development storage.
 
-Android now uses a Keystore-encrypted ledger with [device verification](docs/implementation-decisions/issue-5-protected-ledger.md). Rebuild with `npm run android` before signing in. Other platforms still use development storage. SMS detection and statement parsing remain planned. Analytics, Budgets, reminders, and AIdvice still contain sample behavior. Use synthetic financial records for development. There is no custom backend server in this checkpoint; Supabase provides authentication, and financial calculations currently run locally.
+Use synthetic records only. [Android testing guide and CSV](docs/qa/android.md) · [Open inputs and release checks](docs/implementation-decisions/issue-19-release.md). Bank names are user-entered. Real SMS and native bank exports are unqualified. Supabase provides authentication. Financial calculations run locally.
 
 ## Run the app
 
@@ -20,13 +21,14 @@ Android now uses a Keystore-encrypted ledger with [device verification](docs/imp
 
 Keep the Resend API key in Supabase SMTP settings. Do not put secret or service-role keys into the app. Local environment files are excluded from Git.
 
-Run `npm run android` from the repository root to build and launch on the connected emulator. The launcher locates Java 17 and the Android SDK and defaults to port 8082. See [the Android baseline guide](docs/android-baseline.md) for exact tool versions, prerequisite checks and the manual acceptance checklist. The debug APK builds successfully; the owner confirmed emulator acceptance, including native storage checks, on 24 December 2026. Physical-device and SMS behavior remain unverified.
+Run `npm run android` from the repository root to build and launch on the connected emulator. The launcher locates Java 17 and the Android SDK and defaults to port 8082. See [the Android baseline guide](docs/android-baseline.md) for exact tool versions, prerequisite checks and the manual acceptance checklist. The debug APK builds successfully; the owner confirmed emulator acceptance, including native storage checks, on 24 December 2026. Physical-device behavior remains unverified.
 
 ## Verify changes
 
 ```sh
 npm run check
 npm --prefix frontend run format:check
+node --test tests/*.test.mjs scripts/*.test.mjs
 npm run test:auth
 npm run test:ledger
 npm run test:fixtures
@@ -44,4 +46,4 @@ Brand the product as **WDM Spend Manager**. The runtime copy check rejects the r
 
 The [synthetic bank-fixture contract](experiments/phase0/fixtures/README.md) defines proposed SMS coverage and acceptance targets for issue #4. Users enter their bank details themselves. Initial statement-format parsing targets ICICI, HDFC, Axis and SBI to reconcile transactions missed by message tracking. Fixture checks do not establish implemented document parsing or native SMS detection.
 
-The [SMS parser tests](docs/implementation-decisions/issue-8-bank-parsers.md) exercise synthetic senders only. Device ingestion remains pending.
+The [SMS parser tests](docs/implementation-decisions/issue-8-bank-parsers.md) exercise synthetic senders only. The debug receiver accepts only marked emulator test messages.

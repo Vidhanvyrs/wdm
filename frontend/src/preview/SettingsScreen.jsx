@@ -351,7 +351,7 @@ export default function SettingsScreen() {
         </View>
       </View>
       <View style={{ gap: 8 }}>
-        <Type variant="subheading">Habit notifications</Type>
+        <Type variant="subheading">Habit notifications · preview only</Type>
         <View style={s.rules}>
           {rules.map(([key, title, subtitle]) => (
             <View
