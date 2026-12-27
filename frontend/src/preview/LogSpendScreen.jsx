@@ -1,3 +1,5 @@
+import { requireNativeModule } from "expo-modules-core";
+import { voiceDraft } from "../transactions/voice.mjs";
 import { useState, useRef } from "react";
 import { View, Image, Pressable, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
@@ -37,6 +39,33 @@ export default function LogSpendScreen() {
   const [options, setOptions] = useState(false);
   const [saved, setSaved] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [listening, setListening] = useState(false);
+  async function dictate() {
+    setListening(true);
+    try {
+      const text = await requireNativeModule("WdmLedger").dictate();
+      const draft = voiceDraft(text);
+      if (!draft) {
+        setNotice(
+          text === null
+            ? "Cancelled. Type below."
+            : "Could not identify one amount and recipient. Type below.",
+        );
+        return;
+      }
+      setPayee(draft.recipient);
+      setAmount(draft.amount);
+      setDirty(false);
+      setNotice(
+        "Review amount and recipient. Check account, time and category manually before logging.",
+      );
+    } catch {
+      setNotice("Speech unavailable. Type below.");
+    } finally {
+      setListening(false);
+    }
+  }
   function key(value) {
     if (value === "delete") {
       setAmount((current) => current.slice(0, -1));
@@ -83,7 +112,14 @@ export default function LogSpendScreen() {
       footer={
         <View style={s.footer}>
           <Button
-            disabled={!Number(amount) || saved || !ready || busy}
+            disabled={
+              listening ||
+              !payee.trim() ||
+              !Number(amount) ||
+              saved ||
+              !ready ||
+              busy
+            }
             onPress={log}
             icon="paper-plane-outline"
           >
@@ -210,6 +246,30 @@ export default function LogSpendScreen() {
         visible={options}
         onClose={() => setOptions(false)}
       >
+        <Type variant="small">
+          Voice entry · English (India). Say “Paid 200 rupees to Ravi”.
+          Android’s speech provider uses the microphone and may send or store
+          audio online. This replaces amount and recipient only.
+        </Type>
+        <Button secondary disabled={listening} onPress={dictate}>
+          Allow speech and dictate
+        </Button>
+        {!!notice && <Type variant="small">{notice}</Type>}
+        <Field
+          label="Recipient"
+          value={payee}
+          onChangeText={setPayee}
+          maxLength={50}
+        />
+        <Field
+          label="Amount (₹)"
+          value={amount}
+          onChangeText={(value) => {
+            setDirty(true);
+            setAmount(value);
+          }}
+          keyboardType="decimal-pad"
+        />
         {accounts.map((account) => (
           <Button
             key={account.id}
