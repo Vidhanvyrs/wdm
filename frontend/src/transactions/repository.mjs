@@ -85,9 +85,33 @@ export function createLedgerRepository(
     selectScope: (accountId) =>
       change((state) => selectScope(state, accountId)),
     addSamples: (records) =>
-      change((state) =>
-        records.reduce((next, record) => addRecord(next, record, now()), state),
-      ),
+      change((state) => {
+        if (!state.accounts.some((a) => a.id === "sample-bank")) {
+          state = {
+            ...state,
+            accounts: [
+              ...state.accounts,
+              {
+                id: "sample-bank",
+                name: "Sample bank",
+                type: "Bank",
+                suffix: "0000",
+                archived: false,
+                icon: "business-outline",
+              },
+            ],
+          };
+        }
+        return records.reduce(
+          (next, record) =>
+            addRecord(
+              next,
+              { ...record, accountId: record.accountId ? "sample-bank" : null },
+              now(),
+            ),
+          state,
+        );
+      }),
     reset: () => change(() => createEmptyLedger()),
   };
 }

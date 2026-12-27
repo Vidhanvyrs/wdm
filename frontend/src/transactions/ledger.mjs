@@ -92,32 +92,8 @@ export function reportingStarts(now) {
 export function createEmptyLedger() {
   return {
     version: 1,
-    preferredAccountId: "hdfc",
+    preferredAccountId: "cash",
     accounts: [
-      {
-        id: "hdfc",
-        name: "HDFC Savings",
-        type: "Bank",
-        suffix: "4821",
-        icon: "business-outline",
-        archived: false,
-      },
-      {
-        id: "icici",
-        name: "ICICI Coral",
-        type: "Card",
-        suffix: "9014",
-        icon: "card-outline",
-        archived: false,
-      },
-      {
-        id: "sbi",
-        name: "SBI UPI",
-        type: "Bank",
-        suffix: "1123",
-        icon: "qr-code-outline",
-        archived: false,
-      },
       {
         id: "cash",
         name: "Cash",
@@ -130,7 +106,54 @@ export function createEmptyLedger() {
     transactions: [],
   };
 }
+export function matchAccount(accounts, { bankName, suffix, type }) {
+  if (typeof suffix !== "string" || !/^\d{4}$/.test(suffix)) return null;
+  const bank = bankName?.trim().toLowerCase();
+  const candidates = accounts.filter(
+    (a) =>
+      a.suffix === suffix &&
+      (!type || a.type === type) &&
+      (!bank || !a.bankName || a.bankName.toLowerCase() === bank),
+  );
+  const only = candidates[0];
+  return candidates.length === 1 && only.bankName && !only.archived
+    ? only.id
+    : null;
+}
+
+export function accountError(accounts, draft) {
+  const name = draft.name.trim();
+  const bank = draft.bankName?.trim() || "";
+  if (!name || name.length > 80) return "Enter an account nickname.";
+  if (
+    accounts.some(
+      (a) =>
+        a.id !== draft.id &&
+        !a.archived &&
+        a.name.toLowerCase() === name.toLowerCase(),
+    )
+  )
+    return "Choose a different nickname for this account.";
+  if (draft.type !== "Cash" && (!bank || bank.length > 80))
+    return "Enter the bank name.";
+  if ([name, bank].some((value) => value.replace(/\D/g, "").length > 4))
+    return "Keep account numbers out of names.";
+  if (
+    draft.type !== "Cash" &&
+    (typeof draft.suffix !== "string" || !/^\d{4}$/.test(draft.suffix))
+  )
+    return "Enter exactly the last four digits.";
+  return "";
+}
+
 function validateAccount(account) {
+  requireValue(
+    account?.bankName === undefined ||
+      (typeof account.bankName === "string" &&
+        account.bankName.trim().length > 0 &&
+        account.bankName.length <= 80),
+    "Invalid bank name",
+  );
   requireValue(
     account &&
       typeof account.id === "string" &&
@@ -376,10 +399,13 @@ export function editRecord(state, id, patch, now) {
   };
 }
 export function saveAccount(state, input) {
+  const error = accountError(state.accounts, input);
+  requireValue(!error, error);
   const previous = state.accounts.find((account) => account.id === input.id);
   const account = {
     id: input.id,
     name: input.name.trim(),
+    ...(input.type === "Cash" ? {} : { bankName: input.bankName.trim() }),
     type: input.type,
     suffix: input.type === "Cash" ? "" : input.suffix,
     archived: previous?.archived || false,

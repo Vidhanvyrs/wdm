@@ -12,7 +12,11 @@ import {
 } from "react-native";
 import { useDemo } from "./DemoProvider";
 import { useLedger } from "../transactions/LedgerProvider";
-import { selectTotals, scopedRecords } from "../transactions/ledger.mjs";
+import {
+  selectTotals,
+  scopedRecords,
+  accountError,
+} from "../transactions/ledger.mjs";
 import {
   Type,
   Page,
@@ -44,6 +48,8 @@ export default function SettingsScreen() {
   const {
     state,
     accounts,
+    busy,
+    ready,
     accountId,
     setAccountId,
     activeAccount,
@@ -74,12 +80,9 @@ export default function SettingsScreen() {
     setPreferences((current) => ({ ...current, [key]: !current[key] }));
   }
   function save() {
-    if (!draft.name.trim()) {
-      setError("Enter an account name.");
-      return;
-    }
-    if (draft.type !== "Cash" && !/^\d{4}$/.test(draft.suffix)) {
-      setError("Enter exactly the last four digits.");
+    const problem = accountError(accounts, draft);
+    if (problem) {
+      setError(problem);
       return;
     }
     safely(async () => {
@@ -217,12 +220,17 @@ export default function SettingsScreen() {
           <Type variant="subheading">Accounts</Type>
           <Button
             icon="add"
+            disabled={!ready || busy}
             onPress={() => editAccount()}
             style={s.smallButton}
           >
             Add account
           </Button>
         </View>
+        <Type variant="small">
+          Tap an account to choose what Home shows at startup. Add any bank
+          using its name and last four digits. No bank login is needed.
+        </Type>
         {accounts.map((account) => (
           <View
             key={account.id}
@@ -254,7 +262,13 @@ export default function SettingsScreen() {
                   )}
                 </View>
                 <Type variant="small" style={{ color: color.muted }}>
-                  {account.type} ·{" "}
+                  {account.bankName ||
+                    (account.type === "Cash"
+                      ? ""
+                      : account.id === "sample-bank"
+                        ? "Sample"
+                        : "Review details")}{" "}
+                  {account.type} · Net spending{" "}
                   {money(
                     selectTotals(state, clock, account.id).daily.netPaise / 100,
                   )}{" "}
@@ -396,9 +410,8 @@ export default function SettingsScreen() {
         )}
       </View>
       <Type variant="tiny" style={{ color: color.muted }}>
-        Local demo · Accounts and transaction history are saved on this device.
-        Other preferences are still samples. Switches do not request
-        permissions.
+        Accounts and transaction history are saved on this device. Other
+        preferences are still samples. Switches do not request permissions.
       </Type>
       <NativeBaselineCheck />
       <Sheet
@@ -411,23 +424,38 @@ export default function SettingsScreen() {
             sms: "SMS preference preview",
             reset: "Reset preview data",
             export: "Export demo entries",
-            remove: "Remove demo account",
+            remove: "Archive account",
           }[sheet] || ""
         }
       >
         {sheet === "account" && (
           <>
             <Field
-              label="Account name"
+              label="Account nickname"
               value={draft.name}
               onChangeText={(name) =>
                 setDraft((current) => ({ ...current, name }))
               }
               maxLength={28}
             />
-            <Type variant="small">Type</Type>
+            {draft.type !== "Cash" && (
+              <Field
+                label="Bank name"
+                value={draft.bankName || ""}
+                onChangeText={(bankName) =>
+                  setDraft((current) => ({ ...current, bankName }))
+                }
+                maxLength={80}
+              />
+            )}
+            <Type variant="small">Account type</Type>
             <View style={{ flexDirection: "row", gap: 8 }}>
-              {["Bank", "Card", "Cash"].map((type) => (
+              {(draft.id === "cash"
+                ? ["Cash"]
+                : draft.id
+                  ? ["Bank", "Card", ...(draft.type === "Cash" ? ["Cash"] : [])]
+                  : ["Bank", "Card"]
+              ).map((type) => (
                 <Button
                   key={type}
                   secondary={type !== draft.type}
@@ -451,11 +479,10 @@ export default function SettingsScreen() {
                 onChangeText={(suffix) =>
                   setDraft((current) => ({
                     ...current,
-                    suffix: suffix.replace(/\D/g, ""),
+                    suffix: /^\d{0,4}$/.test(suffix) ? suffix : "",
                   }))
                 }
                 keyboardType="number-pad"
-                maxLength={4}
               />
             )}
             {error !== "" && (
@@ -463,10 +490,24 @@ export default function SettingsScreen() {
                 {error}
               </Type>
             )}
-            <Button onPress={save}>Save account</Button>
+            {draft.suffix &&
+            state.accounts.some(
+              (a) => a.id !== draft.id && a.suffix === draft.suffix,
+            ) ? (
+              <Type variant="small">
+                Another account ends in these digits. Ambiguous transactions
+                will need your review.
+              </Type>
+            ) : null}
+            <Button
+              disabled={!ready || busy || draft.id === "sample-bank"}
+              onPress={save}
+            >
+              Save account
+            </Button>
             {draft.id && draft.id !== "cash" && (
               <Button secondary onPress={() => setSheet("remove")}>
-                Remove account
+                Archive account
               </Button>
             )}
             <Type variant="tiny" style={{ color: color.muted }}>
@@ -488,7 +529,7 @@ export default function SettingsScreen() {
                 });
               }}
             >
-              Remove demo account
+              Archive account
             </Button>
           </>
         )}
@@ -534,8 +575,8 @@ export default function SettingsScreen() {
         {sheet === "reset" && (
           <>
             <Type>
-              Clear all local demo transactions and edits, and restore the
-              sample account list and preferences? This cannot be undone.
+              Clear local accounts, transactions and edits, and restore Cash and
+              default preferences? This cannot be undone.
             </Type>
             <Button
               onPress={() => {

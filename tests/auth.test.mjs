@@ -107,7 +107,7 @@ test("different users never load the shared legacy ledger or each other's record
   const a = createLedgerRepository(store, { storageKey: userLedgerKey(user.id) });
   const bId = "22222222-2222-4222-8222-222222222222";
   const b = createLedgerRepository(store, { storageKey: userLedgerKey(bId) });
-  await a.saveAccount({ id: "a-only", name: "Private account", type: "Bank", suffix: "4321" });
+  await a.saveAccount({ id: "a-only", name: "Private account", bankName:"Example", type: "Bank", suffix: "4321" });
   assert.equal((await b.load()).accounts.some((account) => account.id === "a-only"), false);
   const reload = createLedgerRepository(store, { storageKey: userLedgerKey(user.id) });
   assert.equal((await reload.load()).accounts.some((account) => account.id === "a-only"), true);

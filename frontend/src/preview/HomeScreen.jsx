@@ -122,7 +122,7 @@ export default function HomeScreen() {
                 {accountId === "all"
                   ? "All accounts"
                   : activeAccount?.suffix
-                    ? `***${activeAccount.suffix}`
+                    ? `${activeAccount.name} · ${activeAccount.suffix}`
                     : activeAccount?.name}
               </Type>
             </View>
@@ -222,6 +222,7 @@ export default function HomeScreen() {
               onPress={async () => {
                 try {
                   await loadSamples();
+                  router.push("/history");
                   setSaveError("");
                 } catch {
                   setSaveError("Could not save sample records.");
