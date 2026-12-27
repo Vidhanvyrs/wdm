@@ -42,3 +42,21 @@ test("review same-file conflicts and hold delayed SMS out of spending",async()=>
  assert.equal(sms.record.kind,"unclassified");
  assert.ok(sms.reviewReasons.includes("possible-duplicate"));
 });
+
+import { eligibleStatementAccount } from "../frontend/src/transactions/statement.mjs";
+test("synthetic statement variants retain the payment day and require explicit time",()=>{
+ for(const [bankName,header,row] of [
+  ["ICICI Bank","Transaction Date,Transaction Remarks,Withdrawal Amount (INR),Deposit Amount (INR)","01/12/2026,Tea,20.50,"],
+  ["HDFC Bank","Date,Narration,Chq./Ref.No.,Value Dt,Withdrawal Amt.,Deposit Amt.","01/12/26,Tea,123,02/12/26,20.50,"],
+  ["Axis Bank","Tran Date,Particulars,Debit,Credit,Balance","01-12-2026,Tea,20.50,,90"],
+  ["State Bank of India","Txn Date,Value Date,Description,Debit,Credit","1 Dec 2026,2 Dec 2026,Tea,20.50,-"]
+ ]){
+  const [entry]=preview(header+"\n"+row,{...account,bankName},day);
+  assert.equal(entry.payment,day);
+  assert.equal(entry.originalAmount,2050);
+ }
+ assert.equal(eligibleStatementAccount({...account,archived:true}),false);
+ assert.equal(eligibleStatementAccount({...account,type:"Card"}),false);
+ assert.equal(eligibleStatementAccount({...account,bankName:"Another bank"}),false);
+ assert.throws(()=>preview(csv.replace("01/12/2026","1 Xxx 2026"),account,day));
+});

@@ -1,15 +1,39 @@
 import { indiaInput, addRecord } from "./ledger.mjs";
 import Papa from "papaparse";
 import { parseAmount, parseIndiaInput } from "./ledger.mjs";
+export function eligibleStatementAccount(account) {
+  return (
+    account?.type === "Bank" &&
+    !account.archived &&
+    /^(icici|axis|hdfc|sbi|state bank of india)( bank)?$/i.test(
+      account.bankName?.trim() || "",
+    )
+  );
+}
+
+function normalizeDate(value) {
+  const parts = /^(\d{1,2})[ -]([A-Za-z]{3})[ -](\d{4})( \d{2}:\d{2})?$/.exec(
+    value,
+  );
+  if (!parts) return value;
+  const month =
+    "jan feb mar apr may jun jul aug sep oct nov dec"
+      .split(" ")
+      .indexOf(parts[2].toLowerCase()) + 1;
+  if (!month) throw Error("Unknown statement month.");
+  return (
+    parts[3] +
+    "-" +
+    String(month).padStart(2, "0") +
+    "-" +
+    parts[1].padStart(2, "0") +
+    (parts[4] || "")
+  );
+}
+
 export function preview(text, account, day) {
   parseIndiaInput(day + " 00:00");
-  if (
-    !/^(icici|axis|hdfc|sbi|state bank of india)( bank)?$/i.test(
-      account?.bankName || "",
-    ) ||
-    account.archived ||
-    account.type !== "Bank"
-  )
+  if (!eligibleStatementAccount(account))
     throw Error("Choose an active ICICI, HDFC, Axis or SBI bank account.");
   if (text.length > 1048576) throw Error("Choose a CSV under 1 MB.");
   const { data, errors } = Papa.parse(text, {
@@ -28,10 +52,10 @@ export function preview(text, account, day) {
     return indices[0];
   }
   const date = column(
-    /^(date|txndate|transactiondate|trandate|transactiondatetime)$/,
+    /^(date|txndate|transactiondate|transactiondt|trandate|transactiondatetime)$/,
   );
   const merchant = column(
-    /^(narration|description|remarks|transactionremarks|particulars|transactionparticulars)$/,
+    /^(narration|description|remarks|transactiondetails|transactionremarks|particulars|transactionparticulars)$/,
   );
   const debit = column(/^(withdrawal|withdrawals|debit)(amt|amount)?(inr)?$/);
   const credit = column(/^(deposit|deposits|credit)(amt|amount)?(inr)?$/);
@@ -48,7 +72,8 @@ export function preview(text, account, day) {
         !new RegExp("^[Xx*]*" + account.suffix + "$").test(r[acct]))
     )
       throw Error("Row or masked account mismatch.");
-    const m = r[date].match(
+    const value = normalizeDate(r[date]);
+    const m = value.match(
       /^(\d{2})[/-](\d{2})[/-](\d{2}|\d{4})(?: (\d\d:\d\d))?$/,
     );
     const dt = m
@@ -59,7 +84,7 @@ export function preview(text, account, day) {
         "-" +
         m[1] +
         (m[4] ? " " + m[4] : "")
-      : r[date];
+      : value;
     const when = dt.length === 10 ? dt + " 00:00" : dt;
     parseIndiaInput(when);
     if (when.slice(0, 10) !== day) continue;

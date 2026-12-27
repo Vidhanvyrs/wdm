@@ -4,7 +4,7 @@ import * as Picker from "expo-document-picker";
 import * as FS from "expo-file-system";
 import { useLedger } from "./LedgerProvider";
 import { indiaInput } from "./ledger.mjs";
-import { preview, reviewRows } from "./statement.mjs";
+import { eligibleStatementAccount, preview, reviewRows } from "./statement.mjs";
 import { Button, Type, Field } from "../ui/components";
 export default function Statement({ close }) {
   const { accounts, clock, state, importRows } = useLedger();
@@ -13,6 +13,7 @@ export default function Statement({ close }) {
   const [rows, set] = useState([]);
   const [error, show] = useState("");
   const [busy, wait] = useState(false);
+  const eligible = accounts.filter(eligibleStatementAccount);
   const statuses = reviewRows(state, rows, day, clock);
   async function pick() {
     wait(true);
@@ -52,24 +53,29 @@ export default function Statement({ close }) {
   return (
     <>
       <Type>
-        ICICI, HDFC, Axis or SBI CSV · Confirm the account yourself if the
-        statement omits its last four digits. Dates use India time.
+        Choose an ICICI, HDFC, Axis or SBI account. CSV needs date, description
+        and separate debit and credit columns. Confirm the account yourself if
+        the statement omits its last four digits. Dates use India time.
       </Type>
-      {accounts
-        .filter((a) => a.type === "Bank" && a.bankName)
-        .map((a) => (
-          <Button
-            disabled={busy}
-            key={a.id}
-            secondary={id !== a.id}
-            onPress={() => {
-              choose(a.id);
-              set([]);
-            }}
-          >
-            {a.name} · {a.suffix}
-          </Button>
-        ))}
+      {eligible.length === 0 && (
+        <Type>
+          In Settings, add or edit a Bank account with its bank name and last
+          four digits. Then return here to choose it.
+        </Type>
+      )}
+      {eligible.map((a) => (
+        <Button
+          disabled={busy}
+          key={a.id}
+          secondary={id !== a.id}
+          onPress={() => {
+            choose(a.id);
+            set([]);
+          }}
+        >
+          {a.name} · {a.suffix}
+        </Button>
+      ))}
       <Field
         editable={!busy}
         label="Day (YYYY-MM-DD)"
