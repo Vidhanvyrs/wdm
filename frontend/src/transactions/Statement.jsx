@@ -4,10 +4,10 @@ import * as Picker from "expo-document-picker";
 import * as FS from "expo-file-system";
 import { useLedger } from "./LedgerProvider";
 import { indiaInput } from "./ledger.mjs";
-import { preview } from "./statement.mjs";
+import { preview, assess } from "./statement.mjs";
 import { Button, Type, Field } from "../ui/components";
 export default function Statement({ close }) {
-  const { accounts, clock } = useLedger();
+  const { accounts, clock, state, importRows } = useLedger();
   const [id, choose] = useState("");
   const [day, date] = useState(indiaInput(clock).slice(0, 10));
   const [rows, set] = useState([]);
@@ -82,8 +82,15 @@ export default function Statement({ close }) {
         Choose CSV
       </Button>
       {rows.map((row, i) => {
+        const status = assess(state, row, day);
         const edit = (patch) =>
-          set((old) => old.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+          set((old) =>
+            old.map((r, j) =>
+              j === i
+                ? { ...r, selected: false, distinct: false, ...patch }
+                : r,
+            ),
+          );
         return (
           <View key={i} style={{ gap: 8 }}>
             <Type>
@@ -101,10 +108,69 @@ export default function Statement({ close }) {
                 onChangeText={(v) => edit({ [k]: v })}
               />
             ))}
-            <Type>Classification requires review</Type>
+            <Type>{status}</Type>
+            {[
+              "unclassified",
+              "own-transfer",
+              row.direction === "credit" ? "income" : "spending",
+            ].map((kind) => (
+              <Button
+                key={kind}
+                secondary={row.kind !== kind}
+                onPress={() => edit({ kind })}
+              >
+                {kind}
+              </Button>
+            ))}
+            <Button
+              disabled={
+                busy || !(status === "New" || status.startsWith("Possible"))
+              }
+              secondary={!row.selected}
+              onPress={() =>
+                edit({
+                  selected: !row.selected,
+                  distinct: status.startsWith("Possible"),
+                })
+              }
+            >
+              {row.selected
+                ? "Exclude row"
+                : status.startsWith("Possible")
+                  ? "Confirm separate payment"
+                  : "Include row"}
+            </Button>
           </View>
         );
       })}
+      {rows.length > 0 && (
+        <Button
+          disabled={busy || !rows.some((r) => r.selected)}
+          onPress={async () => {
+            wait(true);
+            try {
+              await importRows(rows, day);
+              close();
+            } catch {
+              show("Could not import. Review duplicates and retry.");
+            } finally {
+              wait(false);
+            }
+          }}
+        >
+          Save selected · spending +₹
+          {(
+            rows.reduce(
+              (sum, r) =>
+                sum +
+                (r.selected && r.kind === "spending"
+                  ? Math.round(Number(r.amount) * 100)
+                  : 0),
+              0,
+            ) / 100
+          ).toFixed(2)}
+        </Button>
+      )}
       {!!error && <Type accessibilityRole="alert">{error}</Type>}
       <Button secondary onPress={close}>
         Cancel

@@ -139,6 +139,7 @@ export function LedgerProvider({ userId = null, children }) {
         clock,
         totals,
         retry: () => reload((n) => n + 1),
+        importRows: (rows, day) => run(() => repository.importRows(rows, day)),
         add: (input) => run(() => repository.add(input)),
         edit: (id, patch) => run(() => repository.edit(id, patch)),
         saveAccount: (input) => run(() => repository.saveAccount(input)),

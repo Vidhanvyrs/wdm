@@ -1,3 +1,4 @@
+import { indiaInput, addRecord } from "./ledger.mjs";
 import Papa from "papaparse";
 import { parseAmount, parseIndiaInput } from "./ledger.mjs";
 export function preview(text, account, day) {
@@ -74,7 +75,16 @@ export function preview(text, account, day) {
     )
       throw Error("Ambiguous amount.");
     const amountPaise = parseAmount(amount.replace(/,/g, ""));
+    const key = JSON.stringify([
+      account.id,
+      dt,
+      amountPaise,
+      !!values[0],
+      r[merchant].replace(/\d{5,}/g, "…").slice(0, 100),
+    ]);
     rows.push({
+      key,
+      originalAmount: amountPaise,
       accountId: account.id,
       recipient: r[merchant].replace(/\d{5,}/g, "…").slice(0, 100),
       amount: (amountPaise / 100).toFixed(2),
@@ -87,4 +97,76 @@ export function preview(text, account, day) {
   if (!rows.length || rows.length > 100)
     throw Error("Select a day with 1–100 rows.");
   return rows;
+}
+
+export function assess(state, row, day) {
+  if (
+    state.transactions.some(
+      (t) => t.source.origin === "statement" && t.source.key === row.key,
+    )
+  )
+    return "Imported";
+  if (!state.accounts.some((a) => !a.archived && a.id === row.accountId))
+    return "Unavailable";
+  try {
+    const amount = parseAmount(row.amount);
+    if (
+      !row.recipient.trim() ||
+      row.recipient.length > 100 ||
+      row.payment.slice(0, 10) !== day ||
+      !parseIndiaInput(row.payment)
+    )
+      return "Check recipient and time";
+    const prior = state.transactions.find((t) =>
+      [t, t.original].some(
+        (x) =>
+          x.accountId === row.accountId &&
+          x.direction === row.direction &&
+          indiaInput(x.occurredAt).startsWith(day) &&
+          ([amount, row.originalAmount].includes(x.amountPaise) ||
+            x.recipient === row.recipient),
+      ),
+    );
+    return prior
+      ? "Possible match · " +
+          prior.recipient +
+          " ₹" +
+          (prior.amountPaise / 100).toFixed(2)
+      : "New";
+  } catch {
+    return "Check amount and time";
+  }
+}
+export function reconcile(state, rows, day, now, id) {
+  return rows
+    .filter((r) => r.selected)
+    .reduce((current, r) => {
+      const status = assess(current, r, day);
+      if (
+        status !== "New" &&
+        !(status.startsWith("Possible match") && r.distinct)
+      )
+        throw Error("Review changed or repeated rows before saving.");
+      return addRecord(
+        current,
+        {
+          id: id(),
+          recipient: r.recipient,
+          amountPaise: parseAmount(r.amount),
+          accountId: r.accountId,
+          kind: r.kind,
+          direction: r.direction,
+          occurredAt: parseIndiaInput(r.payment),
+          source: {
+            origin: "statement",
+            key: r.key,
+            receivedAt: null,
+            readAt: now,
+            isSample: false,
+            label: "CSV statement",
+          },
+        },
+        now,
+      );
+    }, state);
 }

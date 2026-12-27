@@ -1,3 +1,4 @@
+import { reconcile } from "./statement.mjs";
 import { parseBankSms } from "./bank-sms.mjs";
 import {
   createEmptyLedger,
@@ -64,6 +65,8 @@ export function createLedgerRepository(
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
+    importRows: (rows, day) =>
+      change((state) => reconcile(state, rows, day, now(), id)),
     async ingestSms(source) {
       let outcome;
       await change((state) => {

@@ -14,3 +14,16 @@ test("local CSV preserves precision, quoted text and uncertainty",()=>{
  }
  for(const bad of [csv.replace("0011","0012"),csv.replace(",,",",90,"),csv.replace("01/12","02/12"),csv.replace("Debit","Balance")])assert.throws(()=>preview(bad,account,day));
 });
+import {createLedgerRepository} from "../frontend/src/transactions/repository.mjs";
+test("atomic import, correction and replay",async()=>{
+ let data=null;
+ const repo=createLedgerRepository({getItem:async()=>data,setItem:async(_,v)=>{data=v}});
+ await repo.saveAccount({...account,name:"Daily"});
+ const row={...preview(csv,account,day)[0],selected:true,payment:day+" 12:00",kind:"spending"};
+ await assert.rejects(repo.importRows([row,row],day));
+ assert.equal((await repo.load()).transactions.length,0);
+ const saved=await repo.importRows([row],day);
+ await repo.edit(saved.transactions[0].id,{amountPaise:500});
+ await assert.rejects(repo.importRows([row],day));
+ assert.equal((await repo.load()).transactions[0].amountPaise,500);
+});
