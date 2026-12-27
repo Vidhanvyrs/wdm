@@ -7,7 +7,9 @@ import {
   useRef,
   useState,
 } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
+import { requireNativeModule } from "expo-modules-core";
+import { protectedStorage } from "./protected-storage.mjs";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createLedgerRepository, userLedgerKey } from "./repository.mjs";
 import { createEmptyLedger, selectTotals } from "./ledger.mjs";
@@ -18,14 +20,26 @@ import { color } from "../ui/theme";
 const Context = createContext(null);
 const empty = createEmptyLedger();
 export function LedgerProvider({ userId = null, children }) {
+  const [generation, reload] = useState(0);
   const repository = useMemo(
     () =>
       userId
-        ? createLedgerRepository(AsyncStorage, {
-            storageKey: userLedgerKey(userId),
-          })
+        ? createLedgerRepository(
+            Platform.OS === "android"
+              ? protectedStorage(
+                  userId,
+                  requireNativeModule("WdmLedger"),
+                  AsyncStorage,
+                )
+              : AsyncStorage,
+            {
+              storageKey: userLedgerKey(userId),
+            },
+          )
         : null,
-    [userId],
+    // A retry must discard the cached snapshot and read the current native revision.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [userId, generation],
   );
   const owner = useRef(repository);
   owner.current = repository;
@@ -41,7 +55,7 @@ export function LedgerProvider({ userId = null, children }) {
   const [clock, setClock] = useState(() => new Date().toISOString());
   const load = useCallback(() => {
     if (!repository) return;
-    setActivity((current) => ({ ...current, owner: repository, error: "" }));
+    setActivity({ owner: repository, writes: 0, error: "" });
     repository
       .load()
       .then((value) => {
@@ -96,7 +110,7 @@ export function LedgerProvider({ userId = null, children }) {
       updateActivity((current) => ({
         ...current,
         error:
-          "The change could not be saved. Your previous records are unchanged.",
+          "Could not confirm this change. Reload and check History before retrying.",
       }));
       throw failure;
     } finally {
@@ -121,7 +135,7 @@ export function LedgerProvider({ userId = null, children }) {
         error,
         clock,
         totals,
-        retry: load,
+        retry: () => reload((n) => n + 1),
         add: (input) => run(() => repository.add(input)),
         edit: (id, patch) => run(() => repository.edit(id, patch)),
         saveAccount: (input) => run(() => repository.saveAccount(input)),
@@ -139,7 +153,7 @@ export function LedgerProvider({ userId = null, children }) {
           <Type variant="small" accessibilityRole="alert">
             {error}
           </Type>
-          <Button secondary onPress={load}>
+          <Button secondary onPress={() => reload((n) => n + 1)}>
             Retry local storage
           </Button>
         </View>

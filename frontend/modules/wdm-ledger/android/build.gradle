@@ -1,0 +1,14 @@
+apply plugin: 'com.android.library'
+group = 'wdm.ledger'
+version = '1.0.0'
+apply from: new File(project(":expo-modules-core").projectDir.absolutePath, "ExpoModulesCorePlugin.gradle")
+applyKotlinExpoModulesCorePlugin()
+useCoreDependencies()
+useDefaultAndroidSdkVersions()
+android { namespace "wdm.ledger" }
+
+android {
+  useLibrary 'android.test.runner'
+  useLibrary 'android.test.base'
+  defaultConfig { testInstrumentationRunner "android.test.InstrumentationTestRunner" }
+}

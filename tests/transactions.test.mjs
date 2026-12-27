@@ -211,3 +211,37 @@ test("failed writes do not publish false success, and corrupted data is never si
     decodeLedger(JSON.stringify({ ...createEmptyLedger(), version: 999 })),
   );
 });
+
+import { protectedStorage } from "../frontend/src/transactions/protected-storage.mjs";
+import * as repos from "../frontend/src/transactions/repository.mjs";
+
+test("migration survives interruption, preserves corrections and rejects stale writers", async () => {
+ const a="11111111-1111-4111-8111-111111111111", b="22222222-2222-4222-8222-222222222222";
+ const key=repos.userLedgerKey(a);
+ const data=new Map([[repos.STORAGE_KEY,"shared"]]), rows=new Map();
+ let fail=true;
+ const legacy={getItem:async k=>data.get(k)??null,setItem:async(k,v)=>data.set(k,v),removeItem:async k=>{if(fail) throw Error("interrupted");data.delete(k)}};
+ const native={read:async id=>rows.get(id)??{revision:""},write:async(id,rev,value)=>{
+ if((rows.get(id)?.revision??"")!==rev) throw Error("stale");
+ const row={revision:String(Number(rev)+1),value};rows.set(id,row);return row;
+ }};
+ const open=id=>repos.createLedgerRepository(protectedStorage(id,native,legacy),{storageKey:repos.userLedgerKey(id)});
+ const old=repos.createLedgerRepository(legacy,{storageKey:key});
+ const entry=await old.add({recipient:"Synthetic",amountPaise:100,accountId:"cash",category:"Other",occurredAt:new Date().toISOString(),kind:"spending",direction:"debit",status:"completed"});
+ await old.edit(entry.id,{amountPaise:200});
+ await assert.rejects(open(a).load(),/interrupted/);
+ assert.equal(data.get(key),rows.get(a).value);
+ fail=false;
+ const first=open(a),second=open(a);
+ assert.deepEqual(await first.load(),await old.load());
+ await second.load();
+ assert.equal(data.has(key),false);
+ assert.equal(data.get(repos.STORAGE_KEY),"shared");
+ assert.equal((await open(b).load()).transactions.length,0);
+ await first.edit(entry.id,{amountPaise:300});
+ await assert.rejects(second.edit(entry.id,{amountPaise:400}),/stale/);
+ assert.equal((await open(a).load()).transactions[0].amountPaise,300);
+ data.set(repos.userLedgerKey(b),'{"version":999}');
+ await assert.rejects(open(b).load());
+ assert.equal(rows.has(b),false);
+});

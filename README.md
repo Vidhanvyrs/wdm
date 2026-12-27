@@ -9,7 +9,7 @@ An Android-first spend manager for people in India. WDM shows daily, weekly, and
 - Local manual spending, history, corrections, source timestamps, account selection, and integer-paise totals.
 - Illustrated empty states and a Home shortcut for the planned daily bank-statement import flow.
 
-SMS detection, statement parsing, and production financial-storage protection are not implemented. Analytics, Budgets, reminders, and AIdvice still contain sample behavior. Use synthetic financial records for development. There is no custom backend server in this checkpoint; Supabase provides authentication, and financial calculations currently run locally.
+Android now uses a Keystore-encrypted ledger with [device verification](docs/implementation-decisions/issue-5-protected-ledger.md). Rebuild with `npm run android` before signing in. Other platforms still use development storage. SMS detection and statement parsing remain planned. Analytics, Budgets, reminders, and AIdvice still contain sample behavior. Use synthetic financial records for development. There is no custom backend server in this checkpoint; Supabase provides authentication, and financial calculations currently run locally.
 
 ## Run the app
 
