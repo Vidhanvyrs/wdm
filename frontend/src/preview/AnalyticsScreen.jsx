@@ -2,28 +2,19 @@ import { useState } from "react";
 import { View, Pressable, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import Svg, { Circle, Path, Rect, Defs, Pattern } from "react-native-svg";
-import { useDemo } from "./DemoProvider";
+import { useLedger } from "../transactions/LedgerProvider";
+import { report } from "../transactions/report.mjs";
 import {
   Type,
   Page,
   Header,
   IconButton,
-  Icon,
   Sheet,
-  Field,
   Button,
   common,
 } from "../ui/components";
 import { color, money } from "../ui/theme";
 
-const spending = [540, 680, 310, 511, 145, 420, 490];
-const incomes = [2000, 1450, 1200, 3000, 1800, 1500, 1500];
-const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const goals = [
-  ["Emergency", 98, color.lavender, "clover"],
-  ["Home renovation", 78, color.peach, "hourglass"],
-  ["Travel", 62, color.sky, "arches"],
-];
 const pieColors = [
   color.lavender,
   color.mint,
@@ -33,25 +24,6 @@ const pieColors = [
   "#7CCAA6",
   "#CCC2E8",
 ];
-function GoalIcon({ shape }) {
-  return (
-    <Svg width={24} height={24} viewBox="0 0 28 28" fill="#FFF">
-      {shape === "clover" ? (
-        <>
-          {[9.5, 18.5].flatMap((cx) =>
-            [9.5, 18.5].map((cy) => (
-              <Circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={4.5} />
-            )),
-          )}
-        </>
-      ) : shape === "hourglass" ? (
-        <Path d="M6 4h16l-8 10L6 4zM6 24h16l-8-10-8 10z" />
-      ) : (
-        <Path d="M4 13a10 10 0 0 1 20 0H4zM4 23a10 10 0 0 1 20 0H4z" />
-      )}
-    </Svg>
-  );
-}
 function StripeBar({ selected, height, id }) {
   return (
     <View style={{ height, width: "100%" }}>
@@ -78,41 +50,17 @@ function StripeBar({ selected, height, id }) {
 }
 export default function AnalyticsScreen() {
   const router = useRouter();
-  const { reminders, addReminder } = useDemo();
+  const { state, clock, activeAccount } = useLedger();
   const [mode, setMode] = useState("Spending");
   const [chart, setChart] = useState("bar");
   const [selected, setSelected] = useState(3);
   const [sheet, setSheet] = useState(null);
   const [range, setRange] = useState("This week");
-  const [draft, setDraft] = useState({ name: "", amount: "", date: "" });
-  const [error, setError] = useState("");
-  const values = mode === "Spending" ? spending : incomes;
-  const total = values.reduce((sum, value) => sum + value, 0);
-  const max = Math.max(...values);
-  function saveReminder() {
-    const date = new Date(`${draft.date}T12:00:00Z`);
-    const validDate =
-      /^\d{4}-\d{2}-\d{2}$/.test(draft.date) &&
-      !Number.isNaN(date.getTime()) &&
-      date.toISOString().slice(0, 10) === draft.date;
-    if (
-      !draft.name.trim() ||
-      !Number.isFinite(Number(draft.amount)) ||
-      Number(draft.amount) <= 0 ||
-      !validDate
-    ) {
-      setError(
-        "Enter a payment name, positive amount, and a real date in YYYY-MM-DD format.",
-      );
-      return;
-    }
-    addReminder({
-      name: draft.name.trim(),
-      amount: Number(draft.amount),
-      date: draft.date,
-    });
-    setSheet(null);
-  }
+  const stats = report(state, clock, range, mode === "Income");
+  const { days } = stats,
+    values = stats.values.map((x) => x / 100),
+    total = stats.total / 100,
+    max = Math.max(1, ...values);
   let cumulative = 0;
   return (
     <Page style={{ gap: 20 }}>
@@ -172,7 +120,9 @@ export default function AnalyticsScreen() {
       <View style={s.chartCard}>
         <View style={common.between}>
           <View style={{ gap: 2 }}>
-            <Type variant="small">Total {mode}</Type>
+            <Type variant="small">
+              {mode === "Income" ? "Income" : "Purchases"}
+            </Type>
             <Type variant="heading">{money(total)}</Type>
           </View>
           <IconButton
@@ -184,7 +134,9 @@ export default function AnalyticsScreen() {
             style={{ width: 36, height: 36 }}
           />
         </View>
-        {chart === "bar" ? (
+        {!total ? (
+          <Type>No {mode.toLowerCase()} entries</Type>
+        ) : chart === "bar" ? (
           <View style={s.bars}>
             {values.map((value, index) => (
               <Pressable
@@ -245,7 +197,7 @@ export default function AnalyticsScreen() {
                 );
               })}
             </Svg>
-            <Type variant="small">{mode} by day</Type>
+            <Type variant="small">{range}</Type>
             <View
               style={{
                 flexDirection: "row",
@@ -271,173 +223,51 @@ export default function AnalyticsScreen() {
           </View>
         )}
       </View>
-      <View style={{ gap: 10 }}>
-        <View style={common.between}>
-          <Type variant="heading">Upcoming Payments</Type>
-          <Button
-            icon="add"
-            onPress={() => {
-              setDraft({ name: "", amount: "", date: "" });
-              setError("");
-              setSheet("reminder");
-            }}
-            style={s.add}
-          >
-            Add
-          </Button>
-        </View>
-        {reminders.map((reminder) => (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`View ${reminder.name} reminder`}
-            key={reminder.id}
-            onPress={() => setSheet(reminder)}
-            style={s.reminder}
-          >
-            <View
-              style={[
-                s.reminderIcon,
-                { backgroundColor: color[reminder.color] },
-              ]}
-            >
-              <Icon name="notifications-outline" size={18} />
-            </View>
-            <View style={{ flex: 1, gap: 2 }}>
-              <Type variant="title" numberOfLines={1}>
-                {reminder.name}
-              </Type>
-              <Type variant="small" style={{ color: color.muted }}>
-                Due{" "}
-                {new Date(`${reminder.date}T12:00:00Z`).toLocaleDateString(
-                  "en-GB",
-                  { day: "numeric", month: "short", year: "numeric" },
-                )}
-              </Type>
-            </View>
-            <Type variant="subheading">{money(reminder.amount)}</Type>
-          </Pressable>
-        ))}
-      </View>
-      <View style={{ gap: 8 }}>
-        <Type variant="heading" style={{ marginBottom: 2 }}>
-          Savings Goals
+      <Type>
+        {range} · {activeAccount?.name || "All accounts"}
+      </Type>
+      {mode === "Spending" && (
+        <Type>
+          Refunds {money(stats.refunds / 100)} · Net {money(stats.net / 100)}
         </Type>
-        {goals.map(([name, progress, fill, shape]) => (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${name}, ${progress}%`}
-            key={name}
-            onPress={() => setSheet({ name, progress })}
-            style={s.goal}
-          >
-            <View
-              style={[
-                StyleSheet.absoluteFill,
-                {
-                  width: `${progress}%`,
-                  backgroundColor: fill,
-                  borderRadius: 22,
-                },
-              ]}
-            />
-            <View style={common.row}>
-              <GoalIcon shape={shape} />
-              <Type>{name}</Type>
-            </View>
-            <Type variant="subheading">{progress}%</Type>
-          </Pressable>
-        ))}
-      </View>
-      <Type variant="tiny" style={{ color: color.muted }}>
-        {range} · Sample chart and goals. Reminder entries are temporary; no
-        notification is scheduled.
+      )}
+      <Type>Previous full period {money(stats.previous / 100)}</Type>
+      {[
+        ["Categories", stats.categories],
+        ["Recipients", stats.recipients],
+      ].map(([title, group]) => (
+        <View key={title} style={{ gap: 8 }}>
+          <Type variant="heading">{title}</Type>
+          {[...group]
+            .sort((a, b) => b[1] - a[1])
+            .map(([key, value]) => (
+              <Type key={key}>
+                {key} · {money(value / 100)}
+              </Type>
+            ))}
+        </View>
+      ))}
+      <Type variant="small">
+        Recorded, classified entries only. Unassigned and pending transactions
+        are excluded.
       </Type>
       <Sheet
-        title={
-          sheet === "dates"
-            ? "Date range"
-            : sheet === "reminder"
-              ? "Add payment reminder"
-              : sheet?.name || ""
-        }
-        visible={sheet !== null}
+        title="Date range"
+        visible={!!sheet}
         onClose={() => setSheet(null)}
       >
-        {sheet === "dates" ? (
-          <>
-            {["This week", "Last week", "This month"].map((item) => (
-              <Button
-                key={item}
-                secondary={range !== item}
-                onPress={() => {
-                  setRange(item);
-                  setSheet(null);
-                }}
-              >
-                {item}
-              </Button>
-            ))}
-            <Type variant="small">
-              Preview date-range selection. This prototype keeps the same sample
-              chart.
-            </Type>
-          </>
-        ) : sheet === "reminder" ? (
-          <>
-            <Field
-              label="Payment name"
-              placeholder="e.g. Internet bill"
-              value={draft.name}
-              onChangeText={(name) =>
-                setDraft((current) => ({ ...current, name }))
-              }
-              maxLength={40}
-            />
-            <Field
-              label="Amount (₹)"
-              value={draft.amount}
-              onChangeText={(amount) =>
-                setDraft((current) => ({ ...current, amount }))
-              }
-              keyboardType="decimal-pad"
-              maxLength={12}
-            />
-            <Field
-              label="Reminder date"
-              placeholder="YYYY-MM-DD"
-              value={draft.date}
-              onChangeText={(date) =>
-                setDraft((current) => ({ ...current, date }))
-              }
-              maxLength={10}
-            />
-            {error !== "" && (
-              <Type variant="small" style={{ color: color.error }}>
-                {error}
-              </Type>
-            )}
-            <Button onPress={saveReminder}>Save reminder</Button>
-            <Type variant="tiny" style={{ color: color.muted }}>
-              Adds a preview card only. No device notification is scheduled.
-            </Type>
-          </>
-        ) : sheet?.progress !== undefined ? (
-          <>
-            <Type variant="amount">{sheet.progress}%</Type>
-            <Type>
-              This is a sample goal. Contributions, targets, and actual savings
-              are not connected.
-            </Type>
-          </>
-        ) : (
-          <>
-            <Type variant="amount">{money(sheet?.amount || 0)}</Type>
-            <Type>Due {sheet?.date}</Type>
-            <Type variant="small" style={{ color: color.muted }}>
-              A payment reminder does not make a payment or count as spending.
-            </Type>
-          </>
-        )}
+        {["This week", "Last week", "This month"].map((item) => (
+          <Button
+            key={item}
+            secondary={range !== item}
+            onPress={() => {
+              setRange(item);
+              setSheet(null);
+            }}
+          >
+            {item}
+          </Button>
+        ))}
       </Sheet>
     </Page>
   );

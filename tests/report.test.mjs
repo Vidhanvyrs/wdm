@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {report} from "../frontend/src/transactions/report.mjs";
+const clock="2026-12-01T12:00:00Z";
+const buy={id:"a",kind:"spending",amountPaise:300,recipient:"Tea",category:"Food",status:"completed",accountId:"cash",occurredAt:"2026-11-30T18:29:00Z"};
+const refund={...buy,id:"b",kind:"refund",relatedTransactionId:"a",occurredAt:clock,category:"Other"};
+test("prior month purchase and current linked refund give negative net",()=>{
+ const state={preferredAccountId:"cash",transactions:[buy,refund,{...buy,accountId:null}]};
+ assert.equal(report(state,clock).previous,300);
+ assert.equal(report(state,clock).categories.get("Food"),-300);
+ assert.equal(report(state,clock,"This week").net,0);
+});
