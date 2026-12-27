@@ -20,6 +20,15 @@ class LedgerStoreTest : AndroidTestCase() {
         check(prefs.edit().putString("owner", next).commit())
     }
 
+    fun testBackup() {
+        val pass = UUID.randomUUID().toString()
+        val data = backup("a",pass,"test",false)
+        check(backup("a",pass,data,true)=="test")
+        check(runCatching { backup("b",pass,data,true) }.isFailure)
+        check(runCatching { backup("a",pass+"!",data,true) }.isFailure)
+        check(runCatching { backup("a",pass,data.dropLast(5),true) }.isFailure)
+    }
+
     fun testStorage() {
         val dir = context.noBackupFilesDir
         val a = UUID.randomUUID().toString()

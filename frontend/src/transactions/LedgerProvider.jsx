@@ -144,6 +144,8 @@ export function LedgerProvider({ userId = null, children }) {
         totals,
         retry: () => reload((n) => n + 1),
         alertStatus,
+        removeRecord: (id) => run(() => repository.removeRecord(id)),
+        restore: (raw) => run(() => repository.restore(raw)),
         saveReminder: (item) => run(() => repository.saveReminder(item)),
         savePlan: (scope, patch) =>
           run(() => repository.savePlan(scope, patch)),

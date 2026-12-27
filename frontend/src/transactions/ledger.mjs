@@ -1,3 +1,5 @@
+import { sha256 } from "@noble/hashes/sha256";
+import { bytesToHex } from "@noble/hashes/utils";
 // Financial rules are independent of React, storage, and future SMS adapters.
 export const CATEGORIES = [
   "Transport",
@@ -316,7 +318,40 @@ export function decodeLedger(raw) {
   }
   return state;
 }
+export function suppressed(state, source) {
+  return (
+    !!source?.key &&
+    !!state.deleted?.includes(
+      bytesToHex(sha256(source.origin + ":" + source.key)),
+    )
+  );
+}
+export function removeRecord(state, id) {
+  const record = state.transactions.find((t) => t.id === id);
+  requireValue(
+    record && !state.transactions.some((t) => t.relatedTransactionId === id),
+    "Remove linked records first.",
+  );
+  const deleted = state.deleted || [];
+  if (record.source.key)
+    return {
+      ...state,
+      deleted: [
+        ...deleted,
+        bytesToHex(sha256(record.source.origin + ":" + record.source.key)),
+      ],
+      transactions: state.transactions.filter((t) => t.id !== id),
+    };
+  return {
+    ...state,
+    transactions: state.transactions.filter((t) => t.id !== id),
+  };
+}
 export function addRecord(state, input, now) {
+  requireValue(
+    !suppressed(state, input.source),
+    "This source was previously deleted.",
+  );
   timestamp(now);
   const existing = state.transactions.find(
     (record) =>

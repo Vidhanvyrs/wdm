@@ -4,6 +4,8 @@ import { reconcile } from "./statement.mjs";
 import { parseBankSms } from "./bank-sms.mjs";
 import {
   createEmptyLedger,
+  removeRecord,
+  suppressed,
   decodeLedger,
   addRecord,
   editRecord,
@@ -75,11 +77,36 @@ export function createLedgerRepository(
       change((state) => updatePlan(state, scope, patch)),
     importRows: (rows, day) =>
       change((state) => reconcile(state, rows, day, now(), id)),
+    removeRecord: (id) => change((state) => removeRecord(state, id)),
+    restore: (raw) =>
+      change((state) => {
+        if (
+          state.transactions.length ||
+          state.accounts.length !== 1 ||
+          state.plans ||
+          state.reminders?.length ||
+          state.accounts[0].name !== "Cash"
+        )
+          throw Error("Restore requires an empty workspace.");
+        const backup = decodeLedger(raw);
+        if (backup.transactions.some((t) => suppressed(state, t.source)))
+          throw Error("Backup includes deleted entries.");
+        return {
+          ...backup,
+          deleted: [
+            ...new Set([...(state.deleted || []), ...(backup.deleted || [])]),
+          ],
+        };
+      }),
     async ingestSms(source) {
       let outcome;
       await change((state) => {
         outcome = parseBankSms(source, state.accounts);
         if (!outcome.record) return state;
+        if (suppressed(state, outcome.source)) {
+          outcome = { disposition: "ignore", record: null };
+          return state;
+        }
         const prior = state.transactions.find(
           (t) =>
             t.source.origin === "sms" && t.source.key === outcome.source.key,

@@ -111,3 +111,17 @@ test("replay after restart preserves corrections and conflicting amounts require
   assert.equal((await reopened.load()).transactions.length, 1);
   assert.ok(!(await store.getItem()).includes("SYNTHETIC TEST ONLY"));
 });
+test("backup restoration preserves corrections and deletion suppresses replay",async()=>{
+ const db=memory(),repo=createLedgerRepository(db);
+ const {record}=await repo.ingestSms(sample);
+ await repo.edit(record.id,{amountPaise:310});
+ const backup=await db.getItem();
+ const other=createLedgerRepository(memory());
+ await other.restore(backup);
+ assert.equal((await other.load()).transactions[0].edits.length,1);
+ await assert.rejects(other.restore(backup));
+ await repo.removeRecord(record.id);
+ await repo.ingestSms(sample);
+ assert.equal((await repo.load()).transactions.length,0);
+ await assert.rejects(repo.restore(backup));
+});

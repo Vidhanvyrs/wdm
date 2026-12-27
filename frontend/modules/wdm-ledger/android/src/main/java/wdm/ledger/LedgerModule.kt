@@ -8,6 +8,9 @@ class LedgerModule : Module() {
 
     override fun definition() = ModuleDefinition {
         Name("WdmLedger")
+        AsyncFunction("backup") { owner: String, password: String, text: String, restore: Boolean ->
+            backup(owner,password,text,restore)
+        }
         AsyncFunction("enableTest") { owner: String ->
             TestReceiver.configure(requireNotNull(appContext.reactContext), owner)
         }

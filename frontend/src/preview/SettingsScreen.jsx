@@ -1,3 +1,4 @@
+import Backup from "../transactions/Backup";
 import { SmsControls, disableSms } from "../transactions/sms";
 import NativeBaselineCheck from "../development/NativeBaselineCheck";
 import { useRouter } from "expo-router";
@@ -381,6 +382,7 @@ export default function SettingsScreen() {
       </View>
       <View style={{ gap: 8 }}>
         <Type variant="subheading">Data</Type>
+        <Backup />
         <View style={{ flexDirection: "row", gap: 8 }}>
           <Button
             secondary
@@ -418,7 +420,7 @@ export default function SettingsScreen() {
             account: draft.id ? "Manage account" : "Add account",
             profile: "Edit profile",
             sms: "SMS tracking",
-            reset: "Reset preview data",
+            reset: "Delete local financial data",
             export: "Export demo entries",
             remove: "Archive account",
           }[sheet] || ""
@@ -560,12 +562,14 @@ export default function SettingsScreen() {
         {sheet === "reset" && (
           <>
             <Type>
-              Clear local accounts, transactions and edits, and restore Cash and
+              External backups remain. This clears replay protection too. Clear
+              local accounts, transactions and edits, and restore Cash and
               default preferences? This cannot be undone.
             </Type>
             <Button
               onPress={() => {
                 safely(async () => {
+                  await disableSms();
                   await resetLedger();
                   resetPreview();
                   setExported(false);
@@ -573,7 +577,7 @@ export default function SettingsScreen() {
                 });
               }}
             >
-              Reset preview
+              Confirm deletion
             </Button>
           </>
         )}

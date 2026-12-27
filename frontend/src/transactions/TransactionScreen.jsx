@@ -55,10 +55,11 @@ function Choices({ label, value, choices, onChange }) {
 export default function TransactionScreen() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
-  const { state, allAccounts, ready, busy, edit } = useLedger();
+  const { state, allAccounts, ready, busy, edit, removeRecord } = useLedger();
   const record = state.transactions.find((item) => item.id === id);
   const [draft, setDraft] = useState(null);
   const [error, setError] = useState("");
+  const [confirm, ask] = useState(false);
   const [saved, setSaved] = useState(false);
   if (!ready || !record)
     return (
@@ -225,6 +226,29 @@ export default function TransactionScreen() {
       <Type variant="tiny" style={{ color: color.muted }}>
         Local demo workspace · Live OTP and SMS are not connected.
       </Type>
+      <Button
+        secondary
+        disabled={busy}
+        onPress={async () => {
+          if (!confirm) return ask(true);
+          try {
+            await removeRecord(id);
+            router.replace("/history");
+          } catch {
+            setError("Could not delete. Check linked refunds.");
+          }
+        }}
+      >
+        {confirm ? "Confirm permanent deletion" : "Delete transaction"}
+      </Button>
+      {confirm && (
+        <>
+          <Type>{error}</Type>
+          <Button secondary onPress={() => ask(false)}>
+            Cancel deletion
+          </Button>
+        </>
+      )}
       <Sheet
         title="Edit transaction"
         visible={draft !== null}
