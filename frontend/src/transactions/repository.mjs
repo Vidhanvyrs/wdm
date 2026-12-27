@@ -1,3 +1,4 @@
+import { parseBankSms } from "./bank-sms.mjs";
 import {
   createEmptyLedger,
   decodeLedger,
@@ -62,6 +63,43 @@ export function createLedgerRepository(
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
+    },
+    async ingestSms(source) {
+      let outcome;
+      await change((state) => {
+        outcome = parseBankSms(source, state.accounts);
+        if (!outcome.record) return state;
+        const prior = state.transactions.find(
+          (t) =>
+            t.source.origin === "sms" && t.source.key === outcome.source.key,
+        );
+        if (prior) {
+          const same =
+            [
+              "amountPaise",
+              "direction",
+              "status",
+              "recipient",
+              "occurredAt",
+              "kind",
+            ].every((k) => prior.original[k] === outcome.record[k]) &&
+            prior.source.hint?.suffix === outcome.source.hint.suffix;
+          outcome = {
+            disposition: same ? "duplicate" : "review",
+            record: prior,
+            reviewReasons: same ? [] : ["conflicting-reference"],
+          };
+          return state;
+        }
+        const next = addRecord(
+          state,
+          { ...outcome.record, source: outcome.source, id: id() },
+          now(),
+        );
+        outcome.record = next.transactions[next.transactions.length - 1];
+        return next;
+      });
+      return outcome;
     },
     async add(input) {
       const recordId = input.id || id();
