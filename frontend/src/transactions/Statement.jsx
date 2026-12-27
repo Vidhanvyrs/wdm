@@ -4,7 +4,7 @@ import * as Picker from "expo-document-picker";
 import * as FS from "expo-file-system";
 import { useLedger } from "./LedgerProvider";
 import { indiaInput } from "./ledger.mjs";
-import { preview, assess } from "./statement.mjs";
+import { preview, reviewRows } from "./statement.mjs";
 import { Button, Type, Field } from "../ui/components";
 export default function Statement({ close }) {
   const { accounts, clock, state, importRows } = useLedger();
@@ -13,6 +13,7 @@ export default function Statement({ close }) {
   const [rows, set] = useState([]);
   const [error, show] = useState("");
   const [busy, wait] = useState(false);
+  const statuses = reviewRows(state, rows, day, clock);
   async function pick() {
     wait(true);
     show("");
@@ -82,7 +83,7 @@ export default function Statement({ close }) {
         Choose CSV
       </Button>
       {rows.map((row, i) => {
-        const status = assess(state, row, day);
+        const status = statuses[i];
         const edit = (patch) =>
           set((old) =>
             old.map((r, j) =>
@@ -124,7 +125,9 @@ export default function Statement({ close }) {
             ))}
             <Button
               disabled={
-                busy || !(status === "New" || status.startsWith("Possible"))
+                busy ||
+                (!row.selected &&
+                  !(status === "New" || status.startsWith("Possible")))
               }
               secondary={!row.selected}
               onPress={() =>
@@ -145,7 +148,11 @@ export default function Statement({ close }) {
       })}
       {rows.length > 0 && (
         <Button
-          disabled={busy || !rows.some((r) => r.selected)}
+          disabled={
+            busy ||
+            statuses.some((s) => s.startsWith("Recheck")) ||
+            !rows.some((r) => r.selected)
+          }
           onPress={async () => {
             wait(true);
             try {

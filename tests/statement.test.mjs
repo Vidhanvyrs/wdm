@@ -27,3 +27,18 @@ test("atomic import, correction and replay",async()=>{
  await assert.rejects(repo.importRows([row],day));
  assert.equal((await repo.load()).transactions[0].amountPaise,500);
 });
+
+import {reviewRows} from "../frontend/src/transactions/statement.mjs";
+test("review same-file conflicts and hold delayed SMS out of spending",async()=>{
+ const now="2026-12-02T00:00:00.000Z";
+ const repo=createLedgerRepository({getItem:async()=>null,setItem:async()=>{}},{now:()=>now});
+ await repo.saveAccount({...account,name:"Daily"});
+ const row={...preview(csv,account,day)[0],selected:true,payment:day+" 12:00",kind:"spending"};
+ const second={...row,key:"second",payment:day+" 12:10",selected:false};
+ assert.match(reviewRows(await repo.load(),[row,second],day,now)[1],/^Possible match/);
+ await repo.importRows([row,{...second,selected:true,distinct:true}],day);
+ const sms=await repo.ingestSms({sender:"TEST-SBI",parts:["SYNTHETIC TEST ONLY | SBI | purchase | INR 1000.05 | account XX0011 | debit | completed | Tea | paymentTime=2026-12-01T06:30:00.000Z | ref=LATE"],receiptAt:now,firstReadAt:now});
+ assert.equal(sms.disposition,"review");
+ assert.equal(sms.record.kind,"unclassified");
+ assert.ok(sms.reviewReasons.includes("possible-duplicate"));
+});

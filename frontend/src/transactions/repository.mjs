@@ -3,6 +3,7 @@ import { updatePlan } from "./report.mjs";
 import { reconcile } from "./statement.mjs";
 import { parseBankSms } from "./bank-sms.mjs";
 import {
+  indiaInput,
   createEmptyLedger,
   removeRecord,
   suppressed,
@@ -120,14 +121,40 @@ export function createLedgerRepository(
               "recipient",
               "occurredAt",
               "kind",
-            ].every((k) => prior.original[k] === outcome.record[k]) &&
-            prior.source.hint?.suffix === outcome.source.hint.suffix;
+            ].every(
+              (k) =>
+                ((k === "kind" && prior.source.detectedKind) ||
+                  prior.original[k]) === outcome.record[k],
+            ) && prior.source.hint?.suffix === outcome.source.hint.suffix;
           outcome = {
             disposition: same ? "duplicate" : "review",
             record: prior,
             reviewReasons: same ? [] : ["conflicting-reference"],
           };
           return state;
+        }
+        const incoming = outcome.record;
+        if (
+          incoming.accountId &&
+          incoming.occurredAt &&
+          state.transactions.some(
+            (t) =>
+              t.source.origin !== "sms" &&
+              [t, t.original].some(
+                (x) =>
+                  x.accountId === incoming.accountId &&
+                  x.direction === incoming.direction &&
+                  x.amountPaise === incoming.amountPaise &&
+                  indiaInput(x.occurredAt).slice(0, 10) ===
+                    indiaInput(incoming.occurredAt).slice(0, 10),
+              ),
+          )
+        ) {
+          outcome.disposition = "review";
+          outcome.reviewReasons.push("possible-duplicate");
+          outcome.source.detectedKind = incoming.kind;
+          outcome.source.label += " · possible duplicate";
+          outcome.record = { ...incoming, kind: "unclassified" };
         }
         const next = addRecord(
           state,

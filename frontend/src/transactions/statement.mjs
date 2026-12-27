@@ -137,6 +137,20 @@ export function assess(state, row, day) {
     return "Check amount and time";
   }
 }
+export function reviewRows(state, rows, day, now) {
+  let staged = state;
+  return rows.map((r, i) => {
+    const status = assess(staged, r, day);
+    if (!r.selected) return status;
+    try {
+      staged = reconcile(staged, [r], day, now, () => "preview-" + i);
+      return status;
+    } catch {
+      return "Recheck selection · " + status;
+    }
+  });
+}
+
 export function reconcile(state, rows, day, now, id) {
   return rows
     .filter((r) => r.selected)
