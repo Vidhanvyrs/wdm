@@ -304,6 +304,65 @@ export function decodeLedger(raw) {
       ),
     "Invalid preferred account",
   );
+  if (has(state, "deleted")) {
+    requireValue(
+      Array.isArray(state.deleted) &&
+        state.deleted.every(
+          (value) => typeof value === "string" && /^[a-f0-9]{64}$/.test(value),
+        ),
+      "Invalid deleted records",
+    );
+  }
+  if (has(state, "plans")) {
+    requireValue(
+      state.plans &&
+        typeof state.plans === "object" &&
+        !Array.isArray(state.plans),
+      "Invalid budgets",
+    );
+    for (const [scope, plan] of Object.entries(state.plans)) {
+      requireValue(
+        (scope === "all" || state.accounts.some((a) => a.id === scope)) &&
+          plan &&
+          [plan.income, plan.limit].every(
+            (v) => Number.isSafeInteger(v) && v >= 0,
+          ) &&
+          Array.isArray(plan.items) &&
+          plan.items.every(
+            (item) =>
+              item &&
+              typeof item.id === "string" &&
+              item.id &&
+              typeof item.name === "string" &&
+              item.name.trim() &&
+              CATEGORIES.includes(item.category) &&
+              Number.isSafeInteger(item.limit) &&
+              item.limit > 0,
+          ) &&
+          new Set(plan.items.map((i) => i.id)).size === plan.items.length &&
+          new Set(plan.items.map((i) => i.category)).size === plan.items.length,
+        "Invalid budget",
+      );
+    }
+  }
+  if (has(state, "reminders")) {
+    requireValue(
+      Array.isArray(state.reminders) &&
+        state.reminders.every(
+          (r) =>
+            r &&
+            typeof r.id === "string" &&
+            r.id &&
+            typeof r.name === "string" &&
+            r.name.trim() &&
+            typeof r.date === "string" &&
+            parseIndiaInput(r.date + " 09:00") === r.at,
+        ) &&
+        new Set(state.reminders.map((r) => r.id)).size ===
+          state.reminders.length,
+      "Invalid reminders",
+    );
+  }
   const ids = new Set(),
     sources = new Set();
   for (const record of state.transactions) {
