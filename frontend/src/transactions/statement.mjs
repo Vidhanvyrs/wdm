@@ -1,0 +1,90 @@
+import Papa from "papaparse";
+import { parseAmount, parseIndiaInput } from "./ledger.mjs";
+export function preview(text, account, day) {
+  parseIndiaInput(day + " 00:00");
+  if (
+    !/^(icici|axis|hdfc|sbi|state bank of india)( bank)?$/i.test(
+      account?.bankName || "",
+    ) ||
+    account.archived ||
+    account.type !== "Bank"
+  )
+    throw Error("Choose an active ICICI, HDFC, Axis or SBI bank account.");
+  if (text.length > 1048576) throw Error("Choose a CSV under 1 MB.");
+  const { data, errors } = Papa.parse(text, {
+    delimiter: ",",
+    skipEmptyLines: "greedy",
+  });
+  if (errors.length || !data.length || data.length > 2001)
+    throw Error("Invalid CSV or more than 2,000 rows.");
+  const headers = data
+    .shift()
+    .map((h) => h.toLowerCase().replace(/[^a-z]/g, ""));
+  function column(pattern, optional = false) {
+    const indices = headers.flatMap((h, i) => (pattern.test(h) ? [i] : []));
+    if (indices.length > 1 || (!optional && !indices.length))
+      throw Error("Missing or ambiguous statement headers.");
+    return indices[0];
+  }
+  const date = column(
+    /^(date|txndate|transactiondate|trandate|transactiondatetime)$/,
+  );
+  const merchant = column(
+    /^(narration|description|remarks|transactionremarks|particulars|transactionparticulars)$/,
+  );
+  const debit = column(/^(withdrawal|withdrawals|debit)(amt|amount)?(inr)?$/);
+  const credit = column(/^(deposit|deposits|credit)(amt|amount)?(inr)?$/);
+  const acct = column(
+    /^(account|accountnumber|accountno|acno|lastfour)$/,
+    true,
+  );
+  const rows = [];
+  for (const raw of data) {
+    const r = raw.map((s) => s.trim());
+    if (
+      r.length !== headers.length ||
+      (acct !== undefined &&
+        !new RegExp("^[Xx*]*" + account.suffix + "$").test(r[acct]))
+    )
+      throw Error("Row or masked account mismatch.");
+    const m = r[date].match(
+      /^(\d{2})[/-](\d{2})[/-](\d{2}|\d{4})(?: (\d\d:\d\d))?$/,
+    );
+    const dt = m
+      ? (m[3].length === 2 ? "20" : "") +
+        m[3] +
+        "-" +
+        m[2] +
+        "-" +
+        m[1] +
+        (m[4] ? " " + m[4] : "")
+      : r[date];
+    const when = dt.length === 10 ? dt + " 00:00" : dt;
+    parseIndiaInput(when);
+    if (when.slice(0, 10) !== day) continue;
+    const values = [r[debit], r[credit]].map((x) =>
+      /^(?:-|0(?:\.00)?)?$/.test(x) ? "" : x,
+    );
+    if (values.filter(Boolean).length !== 1)
+      throw Error("Expected one debit or credit per row.");
+    const amount = values.find(Boolean);
+    if (
+      amount.includes(",") &&
+      !/^\d{1,3}(,\d{2})*,\d{3}(\.\d{1,2})?$/.test(amount)
+    )
+      throw Error("Ambiguous amount.");
+    const amountPaise = parseAmount(amount.replace(/,/g, ""));
+    rows.push({
+      accountId: account.id,
+      recipient: r[merchant].replace(/\d{5,}/g, "…").slice(0, 100),
+      amount: (amountPaise / 100).toFixed(2),
+      payment: dt,
+      direction: values[0] ? "debit" : "credit",
+      kind: "unclassified",
+      selected: false,
+    });
+  }
+  if (!rows.length || rows.length > 100)
+    throw Error("Select a day with 1–100 rows.");
+  return rows;
+}

@@ -1,3 +1,4 @@
+import Statement from "../transactions/Statement";
 import { SmsControls } from "../transactions/sms";
 import { useState } from "react";
 import { View, Image, Pressable, StyleSheet } from "react-native";
@@ -337,31 +338,7 @@ export default function HomeScreen() {
           </>
         )}
         {sheet === "sms" && <SmsControls smsStatus={smsStatus} />}
-        {sheet === "statement" && (
-          <>
-            <View style={[common.card, { alignItems: "center" }]}>
-              <Icon name="document-attach-outline" size={32} />
-              <Type variant="title">Bring your past spending along</Type>
-            </View>
-            <Type>
-              Import a bank transaction statement for one day to add past
-              transactions or check a day when SMS tracking missed something.
-            </Type>
-            <Type>
-              You will choose the bank account and date, review extracted
-              transactions, and confirm changes before totals update. Existing
-              entries and corrections will be checked to avoid duplicates.
-            </Type>
-            <Type variant="small" style={{ color: color.muted }}>
-              Statement upload is planned. This preview does not select, read,
-              or send files. Supported bank formats will be listed here when
-              importing is available.
-            </Type>
-            <Button secondary onPress={() => setSheet(null)}>
-              Got it
-            </Button>
-          </>
-        )}
+        {sheet === "statement" && <Statement close={() => setSheet(null)} />}
         {sheet === "categories" && (
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
             {[
