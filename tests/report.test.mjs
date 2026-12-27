@@ -10,3 +10,12 @@ test("prior month purchase and current linked refund give negative net",()=>{
  assert.equal(report(state,clock).categories.get("Food"),-300);
  assert.equal(report(state,clock,"This week").net,0);
 });
+import {updatePlan} from "../frontend/src/transactions/report.mjs";
+test("monthly plans separate scopes, zero income and category collisions",()=>{
+ const state=updatePlan({preferredAccountId:"cash"},"cash",{income:0,limit:12000});
+ const item={name:"Cafe",id:"a",category:"Food",limit:100};
+ const next=updatePlan(state,"cash",{item});
+ assert.equal(next.plans.cash.limit,12000);
+ assert.throws(()=>updatePlan(next,"cash",{item:{...item,id:"b"}}));
+ assert.throws(()=>updatePlan(next,"all",{item}));
+});

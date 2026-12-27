@@ -70,3 +70,31 @@ export function report(state, clock, range = "This month", income = false) {
     recipients,
   };
 }
+
+export function updatePlan(state, scope, patch) {
+  if (scope !== state.preferredAccountId)
+    throw Error("Account changed. Reopen Budgets.");
+  const plan = state.plans?.[scope] || { income: 0, limit: 0, items: [] };
+  const next = { ...plan };
+  if (patch.item) {
+    const item = patch.item;
+    if (
+      !item.name.trim() ||
+      !Number.isSafeInteger(item.limit) ||
+      item.limit <= 0
+    )
+      throw Error("Enter a nickname and positive limit.");
+    if (
+      plan.items.some((i) => i.id !== item.id && i.category === item.category)
+    )
+      throw Error("Edit the existing limit for this category.");
+    next.items = [...plan.items.filter((i) => i.id !== item.id), item];
+  } else {
+    for (const key of ["income", "limit"]) {
+      if (!Number.isSafeInteger(patch[key]) || patch[key] < 0)
+        throw Error("Invalid amount.");
+      next[key] = patch[key];
+    }
+  }
+  return { ...state, plans: { ...state.plans, [scope]: next } };
+}

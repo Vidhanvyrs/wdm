@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { View, Pressable, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
-import { useDemo } from "./DemoProvider";
+import { useLedger } from "../transactions/LedgerProvider";
+import { report } from "../transactions/report.mjs";
+import {
+  CATEGORIES as categories,
+  parseAmount,
+} from "../transactions/ledger.mjs";
 import {
   Type,
   Page,
@@ -13,7 +18,6 @@ import {
 } from "../ui/components";
 import { color, money } from "../ui/theme";
 
-const categories = ["Food & drinks", "Shopping", "Essentials", "Transport"];
 function BudgetCard({
   name,
   category,
@@ -23,7 +27,7 @@ function BudgetCard({
   onPress,
   hero = false,
 }) {
-  const percent = Math.round((spent / limit) * 100);
+  const percent = limit ? Math.round((spent / limit) * 100) : 0;
   return (
     <Pressable
       accessibilityRole="button"
@@ -39,7 +43,7 @@ function BudgetCard({
           {name}
         </Type>
         <Type variant="small" style={{ color: color.muted }}>
-          1 Dec – 31 Dec
+          This month
         </Type>
       </View>
       <View style={s.category}>
@@ -49,7 +53,9 @@ function BudgetCard({
       </View>
       <View style={{ gap: 8, paddingTop: 4 }}>
         <View style={[common.between, { flexWrap: "wrap" }]}>
-          <Type variant="small">{percent}% spent</Type>
+          <Type variant="small">
+            {limit ? percent + "% spent" : "No limit set"}
+          </Type>
           <Type variant="subheading">
             {money(spent)}
             <Type variant="subheading" style={{ color: color.muted }}>
@@ -62,7 +68,7 @@ function BudgetCard({
             style={[
               s.progress,
               {
-                width: `${Math.min(100, percent)}%`,
+                width: `${Math.max(0, Math.min(100, percent))}%`,
                 backgroundColor: hero ? "#000" : tint,
               },
             ]}
@@ -74,14 +80,18 @@ function BudgetCard({
 }
 export default function BudgetsScreen() {
   const router = useRouter();
-  const {
-    budgets,
-    saveBudget,
-    monthlyIncome,
-    setMonthlyIncome,
-    monthlyLimit,
-    setMonthlyLimit,
-  } = useDemo();
+  const { state, accountId, clock, savePlan, busy, activeAccount } =
+    useLedger();
+  const plan = state.plans?.[accountId] || { items: [], income: 0, limit: 0 };
+  const stats = report(state, clock);
+  const monthlyIncome = plan.income / 100,
+    monthlyLimit = plan.limit / 100;
+  const budgets = plan.items.map((i) => ({
+    ...i,
+    limit: i.limit / 100,
+    spent: (stats.categories.get(i.category) || 0) / 100,
+    color: "mint",
+  }));
   const [sheet, setSheet] = useState(null);
   const [draft, setDraft] = useState({
     name: "",
@@ -106,35 +116,27 @@ export default function BudgetsScreen() {
     setError("");
     setSheet("budget");
   }
-  function save() {
-    if (sheet === "income") {
-      if (
-        !(Number(income) > 0) ||
-        !(Number(limit) > 0) ||
-        !Number.isFinite(Number(income)) ||
-        !Number.isFinite(Number(limit))
-      ) {
-        setError("Enter a positive income and spending limit.");
-        return;
-      }
-      setMonthlyIncome(Number(income));
-      setMonthlyLimit(Number(limit));
-    } else {
-      if (
-        !draft.name.trim() ||
-        !(Number(draft.limit) > 0) ||
-        !Number.isFinite(Number(draft.limit))
-      ) {
-        setError("Enter a budget name and a positive monthly limit.");
-        return;
-      }
-      saveBudget({
-        ...draft,
-        name: draft.name.trim(),
-        limit: Number(draft.limit),
-      });
+  async function save() {
+    try {
+      const amount = (v) =>
+        /^0(\.0{1,2})?$/.test(v.trim()) ? 0 : parseAmount(v);
+      await savePlan(
+        accountId,
+        sheet === "income"
+          ? { income: amount(income), limit: amount(limit) }
+          : {
+              item: {
+                id: draft.id || String(Date.now()),
+                name: draft.name.trim(),
+                category: draft.category,
+                limit: parseAmount(draft.limit),
+              },
+            },
+      );
+      setSheet(null);
+    } catch (e) {
+      setError(e.message);
     }
-    setSheet(null);
   }
   return (
     <Page style={{ gap: 14 }}>
@@ -147,7 +149,7 @@ export default function BudgetsScreen() {
         <View style={{ alignItems: "center", gap: 2 }}>
           <Type variant="title">Budgets</Type>
           <Type variant="tiny" style={{ color: color.muted }}>
-            Income: {money(monthlyIncome)}/mo
+            Planned income: {money(monthlyIncome)}/mo
           </Type>
         </View>
         <IconButton
@@ -167,7 +169,7 @@ export default function BudgetsScreen() {
         hero
         name="Monthly budget"
         category="All categories"
-        spent={17100}
+        spent={stats.net / 100}
         limit={monthlyLimit}
         onPress={openIncome}
       />
@@ -180,9 +182,8 @@ export default function BudgetsScreen() {
         />
       ))}
       <Type variant="tiny" style={{ color: color.muted }}>
-        Prototype · Sample December budgets. Changes are temporary. Budget
-        limits and monthly income are separate; these sample amounts are not
-        reconciled to Home.
+        {activeAccount?.name || "All accounts"} · Monthly limits repeat. Zero
+        leaves the overall limit unset. Tap the monthly card to edit.
       </Type>
       <Sheet
         title={
@@ -270,7 +271,7 @@ export default function BudgetsScreen() {
             {error}
           </Type>
         )}
-        <Button onPress={save}>
+        <Button disabled={busy} onPress={save}>
           {sheet === "income"
             ? "Update monthly budget"
             : draft.id

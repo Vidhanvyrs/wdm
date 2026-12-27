@@ -1,3 +1,4 @@
+import { updatePlan } from "./report.mjs";
 import { reconcile } from "./statement.mjs";
 import { parseBankSms } from "./bank-sms.mjs";
 import {
@@ -65,6 +66,8 @@ export function createLedgerRepository(
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
+    savePlan: (scope, patch) =>
+      change((state) => updatePlan(state, scope, patch)),
     importRows: (rows, day) =>
       change((state) => reconcile(state, rows, day, now(), id)),
     async ingestSms(source) {
