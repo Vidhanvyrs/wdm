@@ -22,7 +22,10 @@ export default function HistoryScreen() {
   const { state, allAccounts, ready, busy, loadSamples } = useLedger();
   const [scope, setScope] = useState("all");
   const [source, setSource] = useState("all");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(
+    () =>
+      state.transactions.find((t) => t.id === params.related)?.recipient || "",
+  );
   const [order, setOrder] = useState("occurredAt");
   const [reviewOnly, setReviewOnly] = useState(params.review === "1");
   const [accountPicker, setAccountPicker] = useState(false);
