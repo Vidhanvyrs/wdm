@@ -1,3 +1,4 @@
+import { SmsControls, disableSms } from "../transactions/sms";
 import NativeBaselineCheck from "../development/NativeBaselineCheck";
 import { useRouter } from "expo-router";
 import { useAuth } from "../auth/AuthProvider";
@@ -47,6 +48,7 @@ export default function SettingsScreen() {
   } = useDemo();
   const {
     state,
+    smsStatus,
     accounts,
     busy,
     ready,
@@ -178,6 +180,7 @@ export default function SettingsScreen() {
             disabled={auth.busy}
             hitSlop={4}
             onPress={async () => {
+              await disableSms().catch(() => {});
               if (await auth.signOut()) router.replace("/");
             }}
             style={({ pressed }) => [
@@ -325,16 +328,9 @@ export default function SettingsScreen() {
             <Icon name="chatbox-outline" size={20} />
             <Type>SMS spend detection</Type>
           </View>
-          <Switch
-            accessibilityLabel="Preview SMS spend detection preference"
-            value={preferences.sms}
-            onValueChange={() => {
-              toggle("sms");
-              setSheet("sms");
-            }}
-            trackColor={{ false: "#D4D4D8", true: "#000" }}
-            thumbColor="#FFF"
-          />
+          <Button secondary onPress={() => setSheet("sms")}>
+            Manage
+          </Button>
         </View>
         <View style={{ flexDirection: "row", gap: 8 }}>
           {[
@@ -421,7 +417,7 @@ export default function SettingsScreen() {
           {
             account: draft.id ? "Manage account" : "Add account",
             profile: "Edit profile",
-            sms: "SMS preference preview",
+            sms: "SMS tracking",
             reset: "Reset preview data",
             export: "Export demo entries",
             remove: "Archive account",
@@ -560,18 +556,7 @@ export default function SettingsScreen() {
             </Button>
           </>
         )}
-        {sheet === "sms" && (
-          <>
-            <Type>
-              This switch previews the setting only. It does not read messages
-              or enable tracking.
-            </Type>
-            <Type variant="small" style={{ color: color.muted }}>
-              Android permission handling and SMS detection will be connected
-              after UI review.
-            </Type>
-          </>
-        )}
+        {sheet === "sms" && <SmsControls smsStatus={smsStatus} />}
         {sheet === "reset" && (
           <>
             <Type>

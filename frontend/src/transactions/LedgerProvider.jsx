@@ -1,3 +1,4 @@
+import { useSms } from "./sms";
 import {
   createContext,
   useCallback,
@@ -117,6 +118,7 @@ export function LedgerProvider({ userId = null, children }) {
       updateActivity((current) => ({ ...current, writes: current.writes - 1 }));
     }
   }
+  const smsStatus = useSms(repository, userId, !!snapshot);
   const state = snapshot || empty;
   const accounts = state.accounts.filter((account) => !account.archived);
   const totals = selectTotals(state, clock);
@@ -124,6 +126,7 @@ export function LedgerProvider({ userId = null, children }) {
     <Context.Provider
       value={{
         state,
+        smsStatus,
         accounts,
         allAccounts: state.accounts,
         accountId: state.preferredAccountId,

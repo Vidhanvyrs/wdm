@@ -1,3 +1,4 @@
+import { SmsControls } from "../transactions/sms";
 import { useState } from "react";
 import { View, Image, Pressable, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
@@ -33,6 +34,7 @@ export default function HomeScreen() {
   const { profile } = useDemo();
   const {
     state,
+    smsStatus,
     totals,
     activeAccount,
     accountId,
@@ -169,7 +171,7 @@ export default function HomeScreen() {
       <View style={s.actions}>
         <IconButton
           name="arrow-down"
-          label="Import SMS"
+          label="Test SMS"
           onPress={() => setSheet("sms")}
           style={s.action}
           size={22}
@@ -280,8 +282,8 @@ export default function HomeScreen() {
       <Type variant="tiny" style={{ color: color.muted }}>
         Local demo workspace ·{" "}
         {accountId === "all" ? "All accounts + cash" : activeAccount?.name}.
-        History and edits are saved on this device. SMS detection is not
-        connected. Local financial storage is still for synthetic testing.
+        History and edits are saved on this device. {smsStatus} Local financial
+        storage is still for synthetic testing.
       </Type>
       <Sheet
         title={
@@ -334,22 +336,7 @@ export default function HomeScreen() {
             </Button>
           </>
         )}
-        {sheet === "sms" && (
-          <>
-            <Type>
-              SMS detection is not connected in this UI preview. No messages
-              have been read or imported.
-            </Type>
-            <Button
-              onPress={() => {
-                setSheet(null);
-                router.replace("/settings");
-              }}
-            >
-              View tracking preferences
-            </Button>
-          </>
-        )}
+        {sheet === "sms" && <SmsControls smsStatus={smsStatus} />}
         {sheet === "statement" && (
           <>
             <View style={[common.card, { alignItems: "center" }]}>
