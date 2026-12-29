@@ -18,3 +18,9 @@ All 136 Node tests passed, including 102 SMS tests covering 52 development and 4
 2. Run npm run test:sms. Expect 102 passes and zero failures.
 3. Inspect the unknown-time, last-four-collision and duplicate-delivery results for each bank. The tests assert zero added spending for each. The final replay test checks that a correction survives reopening and conflicting evidence.
 4. Run npm run test:fixtures to check the independent label and split validation. Expect 100 examples with 28 marked for review. Device inbox injection is deferred to #9.
+
+## 29 December 2026 — Private Android trial
+
+Detect new purchase alerts locally. BankAlert.kt extracts a minimal candidate before anything enters the encrypted inbox. Sender headers are a filter, never proof of authenticity. Discard codes, marketing, uncertain statuses and unrelated texts. Limit automatic spending to explicit purchase evidence with a unique configured bank or card suffix, recipient, reference and payment timestamp. Keep general debits, including ordinary UPI transfers, and date-only alerts for review under ADR 0004. Never substitute receipt time. Use a reference fingerprint to preserve corrections on redelivery. No real bank samples were supplied, so synthetic tests establish parser behavior only.
+
+150 Node tests and five API 37 instrumentation tests passed. A grouped amount initially matched the date pattern. Now require a date separator or month name and explicit clock time. Tests cover four sender families, ignored codes, redacted references, ambiguous transfer, duplicate and correction retention. Receiver connection follows in #9.

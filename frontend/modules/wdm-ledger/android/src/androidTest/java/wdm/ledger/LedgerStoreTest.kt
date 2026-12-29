@@ -8,6 +8,25 @@ import java.util.UUID
 @Suppress("DEPRECATION")
 class LedgerStoreTest : AndroidTestCase() {
     // Run twice in separate instrumentation processes to verify key persistence.
+    fun testPurchaseAlerts() {
+        val body = "INR 1,250.75 spent on HDFC Bank Card XX0011 at Tea Shop on 28-Dec-26 09:35:12 PM. Ref 123456789012. Avl Bal INR 50"
+        for (sender in listOf("AD-HDFCBK-T", "VM-ICICIB", "AX-AXISBK-S", "SBIPSG")) {
+            val msg = body.replace("HDFC Bank ", "")
+            val alert = requireNotNull(BankAlert.extract(sender, msg))
+            check(alert.getString("time") == "2026-12-28 21:35:12") { alert.toString() }
+            check(alert.getString("recipient") == "Tea Shop")
+            check(alert.getString("amount") == "1,250.75")
+            check(alert.getBoolean("purchase"))
+            check(!alert.toString().contains("123456789012"))
+        }
+        check(BankAlert.extract("5551234", body) == null)
+        for (word in listOf("OTP","declined","failed","reversed","pending","PIN","refund","offer")) {
+            check(BankAlert.extract("HDFCBK", "$word $body") == null)
+        }
+        val transfer = requireNotNull(BankAlert.extract("AD-SBIUPI", "A/c XX0011 debited by Rs.30 on 27Dec26 trf to Ravi Refno 123456789012"))
+        check(!transfer.getBoolean("purchase") && transfer.getString("time") == "")
+    }
+
     fun testRestart() {
         val prefs = context.getSharedPreferences("restart", 0)
         val owner = prefs.getString("owner", null)

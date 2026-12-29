@@ -109,18 +109,48 @@ function extract(body, bank, pattern) {
 export function parseBankSms(source, accounts) {
   const profile = profiles.get(source?.sender);
   const ignored = { disposition: "ignore", record: null, reviewReasons: [] };
-  if (!profile) return ignored;
+  const alert = source?.alert;
+  if (!profile && !alert) return ignored;
   const { parts, receiptAt, firstReadAt, sender } = source;
-  if (
-    !Array.isArray(parts) ||
-    !parts.length ||
-    parts.length > 16 ||
-    parts.some((p) => typeof p !== "string" || !p.length || p.length > 1024)
-  )
-    return manual("invalid-parts");
-  const body = parts.join("");
-  const [bankName, pattern] = profile;
-  const fields = extract(body, bankName, pattern);
+  let fields,
+    bankName,
+    body = "";
+  if (alert) {
+    if (
+      !["SBI", "Axis Bank", "HDFC Bank", "ICICI Bank"].includes(alert.bank) ||
+      !["Bank", "Card"].includes(alert.type) ||
+      !/^\d{4}$/.test(alert.suffix) ||
+      !/^[a-f0-9]{64}$/.test(alert.fingerprint) ||
+      typeof alert.amount !== "string" ||
+      typeof alert.recipient !== "string"
+    )
+      return ignored;
+    bankName = alert.bank;
+    fields = {
+      purpose:
+        alert.purchase === true && alert.recipient.trim()
+          ? "purchase"
+          : "unknown",
+      amount: alert.amount,
+      suffix: alert.suffix,
+      direction: "debit",
+      status: "completed",
+      recipient: alert.recipient.trim() || "Unknown recipient",
+      time: alert.time,
+      ref: alert.fingerprint,
+    };
+  } else {
+    if (
+      !Array.isArray(parts) ||
+      !parts.length ||
+      parts.length > 16 ||
+      parts.some((p) => typeof p !== "string" || !p.length || p.length > 1024)
+    )
+      return manual("invalid-parts");
+    body = parts.join("");
+    bankName = profile[0];
+    fields = extract(body, bankName, profile[1]);
+  }
   if (!fields)
     return /\b(?:INR|Rs|debited|credited)\b/.test(body)
       ? manual("unsupported-format")
@@ -150,7 +180,13 @@ export function parseBankSms(source, accounts) {
   }
   let occurredAt = null;
   try {
-    occurredAt = iso(time) ? time : parseIndiaInput(time);
+    if (alert) {
+      if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:[0-5]\d$/.test(time))
+        occurredAt = new Date(
+          Date.parse(parseIndiaInput(time.slice(0, 16))) +
+            Number(time.slice(-2)) * 1000,
+        ).toISOString();
+    } else occurredAt = iso(time) ? time : parseIndiaInput(time);
   } catch {
     /* Missing or invalid payment time stays unknown. */
   }
@@ -159,15 +195,16 @@ export function parseBankSms(source, accounts) {
     occurredAt = null;
     reviewReasons.push("unknown-time");
   }
-  const hint = { bankName, suffix, type: "Bank" };
+  const hint = { bankName, suffix, type: alert?.type || "Bank" };
   const normalize = (name) =>
     name
       ?.trim()
       .toLowerCase()
+      .replace(/^state bank of india$/, "sbi")
       .replace(/ bank$/, "");
   const candidates = accounts.filter(
     (a) =>
-      a.type === "Bank" &&
+      a.type === hint.type &&
       a.suffix === suffix &&
       (!a.bankName || normalize(a.bankName) === normalize(bankName)),
   );
@@ -202,9 +239,9 @@ export function parseBankSms(source, accounts) {
     record,
     source: {
       origin: "sms",
-      isSample: true,
-      label: bankName + " sample SMS",
-      key: sender + ":" + ref,
+      isSample: !alert,
+      label: bankName + (alert ? " SMS" : " sample SMS"),
+      key: (alert ? "alert" : sender) + ":" + ref,
       receivedAt: receiptAt,
       readAt: firstReadAt,
       hint,

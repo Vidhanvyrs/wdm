@@ -125,3 +125,23 @@ test("backup restoration preserves corrections and deletion suppresses replay",a
  assert.equal((await repo.load()).transactions.length,0);
  await assert.rejects(repo.restore(backup));
 });
+
+test("private Android purchase is scoped, counted once and remains editable",async()=>{
+ const db=memory(),repo=createLedgerRepository(db);
+ const alert={type:"Card",bank:"HDFC Bank",suffix:"0011",amount:"1,250.75",time:"2026-12-28 21:35:12",recipient:"Tea Shop",purchase:true,fingerprint:"a".repeat(64)};
+ const source={alert,receiptAt:"2026-12-28T16:06:00.000Z",firstReadAt:"2026-12-28T16:06:10.000Z"};
+ await repo.saveAccount({type:"Card",bankName:"HDFC",id:"card",name:"Daily",suffix:"0011"});
+ const {record}=await repo.ingestSms(source);
+ assert.equal(record.accountId,"card");
+ assert.equal(record.occurredAt,"2026-12-28T16:05:12.000Z");
+ assert.equal(record.source.isSample,false);
+ assert.equal(spendingEffect(record),125075);
+ await repo.edit(record.id,{amountPaise:500});
+ assert.equal((await repo.ingestSms(source)).disposition,"duplicate");
+ assert.equal((await repo.load()).transactions[0].amountPaise,500);
+ for(const patch of [{time:""},{time:"2026-12-29 00:00:00"},{suffix:"0000"},{purchase:false},{recipient:""}]){
+ const result=parseBankSms({...source,alert:{...alert,...patch}},(await repo.load()).accounts);
+ assert.equal(result.disposition,"review");
+ assert.equal(spendingEffect(result.record),0);
+ }
+});
