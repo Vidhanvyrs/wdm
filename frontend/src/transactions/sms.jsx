@@ -5,10 +5,10 @@ import { Button, Type } from "../ui/components";
 
 import { useAuth } from "../auth/AuthProvider";
 
-const bridge =
-  __DEV__ && Platform.OS === "android"
-    ? requireNativeModule("WdmLedger")
-    : null;
+const native =
+  Platform.OS === "android" ? requireNativeModule("WdmLedger") : null;
+export const phoneTrial = native?.phoneTrial === true;
+const bridge = __DEV__ || phoneTrial ? native : null;
 let generation = 0;
 export async function clearInbox(id) {
   generation++;
@@ -23,7 +23,11 @@ export function useSms(repository, id, ready) {
     async function drain() {
       const current = generation;
       try {
-        if ((await bridge.testOwner()) !== id) return;
+        const owner = await bridge.testOwner();
+        if (owner !== id) {
+          if (!stopped) set("");
+          return;
+        }
         if (!(await P.check(P.PERMISSIONS.RECEIVE_SMS))) {
           if (!stopped) set("SMS permission revoked. Enable again to resume.");
           return;
@@ -32,16 +36,17 @@ export function useSms(repository, id, ready) {
         while (!stopped && current === generation && list.length) {
           const item = list[0];
           const result = await repository.ingestSms({
-            sender: "TEST-SBI",
-            parts: [item.body],
+            ...(phoneTrial
+              ? { alert: item.alert }
+              : { sender: "TEST-SBI", parts: [item.body] }),
             receiptAt: new Date(item.time).toISOString(),
             firstReadAt: new Date().toISOString(),
           });
           if (stopped || current !== generation) return;
-          if (result.disposition !== "duplicate")
+          if (!["duplicate", "ignore"].includes(result.disposition))
             set(
               result.disposition === "record"
-                ? "Test payment saved. Check History."
+                ? "Payment saved. Check History."
                 : "Review History or log the missing payment manually.",
             );
           list = JSON.parse(await bridge.queue(id, item.id));
@@ -61,15 +66,26 @@ export function useSms(repository, id, ready) {
   return status;
 }
 export async function disableSms() {
+  generation++;
   if (bridge) await bridge.enableTest("");
 }
 export function SmsControls({ smsStatus }) {
   const { user } = useAuth();
 
   const [message, set] = useState("");
+  const [enabled, mark] = useState(false);
+  const [busy, wait] = useState(false);
+  useEffect(() => {
+    if (bridge)
+      bridge
+        .testOwner()
+        .then((value) => mark(value === user.id))
+        .catch(() => set("Unable to read SMS preference."));
+  }, [user.id]);
   if (!bridge)
     return <Type>Automatic tracking is unavailable on this build.</Type>;
   async function toggle(enable) {
+    wait(true);
     try {
       if (
         enable &&
@@ -78,25 +94,37 @@ export function SmsControls({ smsStatus }) {
         set("Permission denied. Manual entry remains available.");
         return;
       }
-      await bridge.enableTest(enable ? user.id : "");
-      set(enable ? "Enabled for this test account." : "Disabled.");
+      if (enable) await bridge.enableTest(user.id);
+      else await disableSms();
+      mark(enable);
+      set(enable ? "Enabled for this account." : "Disabled.");
     } catch {
       set("Could not update SMS tracking.");
+    } finally {
+      wait(false);
     }
   }
   return (
     <>
+      <Type>{enabled ? "Tracking enabled" : "Tracking off"}</Type>
       <Type>
-        Emulator test only. Android gives access to incoming SMS. WDM keeps only
-        marked SBI test messages from 5551234 in an encrypted queue on this
-        device until processed. Up to 32 can wait. Delivery may stop after
-        force-stop.
+        {phoneTrial
+          ? "If you allow SMS access, Android delivers new texts to WDM even in the background. WDM checks them on this phone for selected SBI, HDFC, ICICI and Axis alerts. It saves extracted payment details encrypted for this login. No SMS history scan, message upload or full text storage. Clear purchases count automatically. Check History for uncertain debits."
+          : "Emulator test only. Android gives access to incoming SMS. WDM keeps only marked SBI test messages from 5551234."}
       </Type>
-      <Button onPress={() => toggle(true)}>Enable test SMS</Button>
-      <Button secondary onPress={() => toggle(false)}>
-        Disable test SMS
+      <Type>
+        Up to 32 alerts can wait until you reopen WDM. Force-stop can prevent
+        delivery. Disabling stops collection. Pending entries stay encrypted
+        until you resume or reset local data.
+      </Type>
+      <Button disabled={busy} onPress={() => toggle(true)}>
+        {phoneTrial ? "Enable bank SMS" : "Enable test SMS"}
       </Button>
-      <Type>{message || smsStatus}</Type>
+      <Button disabled={busy} secondary onPress={() => toggle(false)}>
+        Disable SMS
+      </Button>
+      <Type>{message}</Type>
+      <Type>{smsStatus}</Type>
     </>
   );
 }

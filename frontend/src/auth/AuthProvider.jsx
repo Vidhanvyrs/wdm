@@ -1,3 +1,4 @@
+import { requireNativeModule } from "expo-modules-core";
 import { createContext, useContext, useEffect, useState } from "react";
 import { AppState, Platform } from "react-native";
 import { supabase, authConfigured } from "./client";
@@ -47,6 +48,25 @@ export function AuthProvider({ children }) {
     );
     return () => globalThis.clearTimeout(timer);
   }, [snapshot.status, snapshot.expiresAt]);
+  useEffect(() => {
+    if (
+      Platform.OS !== "android" ||
+      !["signedIn", "signedOut"].includes(snapshot.status)
+    )
+      return;
+    const ledger = requireNativeModule("WdmLedger");
+    let stale = false;
+    ledger
+      .testOwner()
+      .then((owner) => {
+        if (!stale && owner && owner !== snapshot.user?.id)
+          return ledger.enableTest("");
+      })
+      .catch(() => {});
+    return () => {
+      stale = true;
+    };
+  }, [snapshot.status, snapshot.user?.id]);
   return (
     <Context.Provider
       value={{

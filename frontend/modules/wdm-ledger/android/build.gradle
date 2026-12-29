@@ -12,3 +12,8 @@ android {
   useLibrary 'android.test.base'
   defaultConfig { testInstrumentationRunner "android.test.InstrumentationTestRunner" }
 }
+
+// An explicit private trial build can reuse the protected SMS receiver declaration.
+if (project.findProperty("wdmTrial") == "true") {
+  android.sourceSets.release.manifest.srcFile("src/debug/AndroidManifest.xml")
+}

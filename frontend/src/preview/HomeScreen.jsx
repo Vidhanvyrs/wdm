@@ -173,7 +173,7 @@ export default function HomeScreen() {
       <View style={s.actions}>
         <IconButton
           name="arrow-down"
-          label="Test SMS"
+          label="SMS detection"
           onPress={() => setSheet("sms")}
           style={s.action}
           size={22}

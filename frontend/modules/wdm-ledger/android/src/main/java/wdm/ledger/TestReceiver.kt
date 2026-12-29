@@ -41,17 +41,27 @@ class TestReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intents.SMS_RECEIVED_ACTION) return
         val parts = Intents.getMessagesFromIntent(intent)
-        if (parts.isEmpty() || parts.size > 16 || parts.any { it.originatingAddress != "5551234" }) return
+        if (parts.isEmpty() || parts.size > 16) return
+        val sender = parts.first().originatingAddress ?: return
+        if (parts.any { it.originatingAddress != sender }) return
+        val trial = context.packageName == "com.wdm.app.trial"
+        if (!trial && sender != "5551234") return
         val body = parts.joinToString("") { it.messageBody ?: "" }
-        if (!body.startsWith("SYNTHETIC TEST ONLY | SBI | ") || body.length > 2048) return
+        if (body.length > 2048 || (!trial && !body.startsWith("SYNTHETIC TEST ONLY | SBI | "))) return
         val time = System.currentTimeMillis()
         val id = owner(context)
         if (id.isEmpty()) return
         val pending = goAsync()
         Thread {
             try {
-                queue(context, id, "", JSONObject().put("body", body)
-                    .put("time", time).put("id", UUID.randomUUID().toString()))
+                val item = JSONObject().put("time", time).put("id", UUID.randomUUID().toString())
+                if (trial) {
+                    val alert = BankAlert.extract(sender, body) ?: return@Thread
+                    item.put("alert", alert)
+                } else {
+                    item.put("body", body)
+                }
+                queue(context, id, "", item)
             } catch (_: Exception) {
                 // Never include message content in diagnostics.
                 android.util.Log.w("WdmLedger", "Test delivery unavailable")

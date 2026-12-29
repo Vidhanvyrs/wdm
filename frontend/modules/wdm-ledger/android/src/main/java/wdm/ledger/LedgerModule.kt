@@ -13,6 +13,7 @@ class LedgerModule : Module() {
 
     override fun definition() = ModuleDefinition {
         Name("WdmLedger")
+        Constants("phoneTrial" to (appContext.reactContext?.packageName == "com.wdm.app.trial"))
         AsyncFunction("dictate") { promise: Promise ->
             check(speech == null)
             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
