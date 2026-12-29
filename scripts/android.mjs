@@ -1,5 +1,12 @@
 #!/usr/bin/env node
-import { existsSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+  copyFileSync,
+} from "node:fs";
 import { execFileSync, spawn } from "node:child_process";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -7,7 +14,7 @@ import { fileURLToPath } from "node:url";
 const args = process.argv.slice(2);
 if (args.includes("--help")) {
   console.log(
-    "Usage: npm run android -- [--check | Expo run:android options]\nLocates Java 17 and Android SDK; builds and launches on port 8082 by default.\n--check reports prerequisites without building. Set JAVA_HOME and ANDROID_HOME to override discovery.",
+    "Usage: npm run android -- [--check | --trial | Expo run:android options]\nLocates Java 17 and Android SDK; builds and launches on port 8082 by default.\n--check reports prerequisites without building. Set JAVA_HOME and ANDROID_HOME to override discovery.",
   );
   process.exit(0);
 }
@@ -73,6 +80,86 @@ if (check) {
   console.log(
     "Prerequisites found. This does not prove a successful build or emulator interaction.",
   );
+  process.exit(0);
+}
+if (args[0] === "--trial") {
+  const privateDir = resolve(frontend, "../.wdm-private");
+  mkdirSync(privateDir, { recursive: true, mode: 0o700 });
+  const store = join(privateDir, "phone.jks");
+  const passwordFile = join(privateDir, "phone.password");
+  if (!existsSync(store) && !existsSync(passwordFile)) {
+    writeFileSync(passwordFile, randomBytes(32).toString("hex"), {
+      mode: 0o600,
+      flag: "wx",
+    });
+  }
+  const env = {
+    ...process.env,
+    JAVA_HOME: java,
+    ANDROID_HOME: sdk,
+    NODE_ENV: "production",
+    WDM_TRIAL_STORE: store,
+    WDM_TRIAL_PASS: readFileSync(passwordFile, "utf8").trim(),
+  };
+  const options = { env, stdio: "inherit", cwd: frontend };
+  if (!existsSync(store)) {
+    execFileSync(
+      join(java, "bin/keytool"),
+      [
+        "-genkeypair",
+        "-keystore",
+        store,
+        "-storepass:env",
+        "WDM_TRIAL_PASS",
+        "-keypass:env",
+        "WDM_TRIAL_PASS",
+        "-alias",
+        "wdmTrial",
+        "-keyalg",
+        "RSA",
+        "-keysize",
+        "3072",
+        "-validity",
+        "3650",
+        "-dname",
+        "CN=WDM Private Android Trial",
+      ],
+      options,
+    );
+  }
+  execFileSync(
+    process.execPath,
+    [
+      "node_modules/expo/bin/cli",
+      "prebuild",
+      "--platform",
+      "android",
+      "--no-install",
+    ],
+    options,
+  );
+  const cwd = join(frontend, "android");
+  execFileSync(
+    "./gradlew",
+    [":app:assembleRelease", "-PwdmTrial=true", "--quiet"],
+    { ...options, cwd },
+  );
+  const apk = join(cwd, "app/build/outputs/apk/release/app-release.apk");
+  const tools = join(sdk, "build-tools/35.0.0");
+  const info = execFileSync(join(tools, "aapt"), ["dump", "badging", apk], {
+    encoding: "utf8",
+  });
+  if (
+    !info.includes("package: name='com.wdm.app.trial'") ||
+    !info.includes("android.permission.RECEIVE_SMS") ||
+    info.includes("android.permission.READ_SMS") ||
+    info.includes("application-debuggable")
+  )
+    throw Error("Unexpected trial manifest.");
+  execFileSync(join(tools, "apksigner"), ["verify", apk], options);
+  const output = join(frontend, "android/app/build/outputs/apk/WDM-Trial.apk");
+  copyFileSync(apk, output);
+  console.log("Verified private APK", output);
   process.exit(0);
 }
 const forwarded = args.some(

@@ -10,3 +10,6 @@ experiments/phase0/local-environment.json
 # Private consented bank qualification material; never publish originals.
 experiments/phase0/private-fixtures/
 frontend/modules/*/android/build/
+
+# Private trial signing and device artifacts
+.wdm-private/

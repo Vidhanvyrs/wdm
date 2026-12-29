@@ -10,7 +10,7 @@ An Android-first spend manager for people in India. WDM shows daily, weekly, and
 - Local CSV recovery preview, reviewed imports, analytics, budgets, one-time reminders, local insights and editable Android speech drafts.
 - Android Keystore-encrypted ledger with [device verification](docs/implementation-decisions/issue-5-protected-ledger.md) and passphrase backups on Android 26+. Other platforms use development storage.
 
-Use synthetic records only. [Android testing guide and CSV](docs/qa/android.md) · [Open inputs and release checks](docs/implementation-decisions/issue-19-release.md). Bank names are user-entered. Real SMS and native bank exports are unqualified. Supabase provides authentication. Financial calculations run locally.
+Use synthetic records in development. For an opt-in phone test, follow the [private Android trial guide](docs/qa/phone-trial.md). [Android testing guide and CSV](docs/qa/android.md) · [Open inputs and release checks](docs/implementation-decisions/issue-19-release.md). Bank names are user-entered. Real SMS and native bank exports are unqualified. Supabase provides authentication. Financial calculations run locally.
 
 ## Run the app
 
@@ -46,4 +46,4 @@ Brand the product as **WDM Spend Manager**. The runtime copy check rejects the r
 
 The [synthetic bank-fixture contract](experiments/phase0/fixtures/README.md) defines proposed SMS coverage and acceptance targets for issue #4. Users enter their bank details themselves. Initial statement-format parsing targets ICICI, HDFC, Axis and SBI to reconcile transactions missed by message tracking. Fixture checks do not establish implemented document parsing or native SMS detection.
 
-The [SMS parser tests](docs/implementation-decisions/issue-8-bank-parsers.md) exercise synthetic senders only. The debug receiver accepts only marked emulator test messages.
+The [SMS parser tests](docs/implementation-decisions/issue-8-bank-parsers.md) exercise synthetic senders only. The debug receiver accepts only marked emulator test messages. The separately signed WDM Trial APK checks selected incoming bank alerts on-device. Ordinary release builds have no SMS receiver.

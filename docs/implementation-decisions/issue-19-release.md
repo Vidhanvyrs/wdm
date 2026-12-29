@@ -32,3 +32,9 @@ The initial merged release manifest included legacy storage and overlay access a
 Android production JavaScript export and debug upgrade passed. API 37 reopened Home with the session and existing data. All five tab routes opened during the dependency check. The class-specific Android storage run passed four tests. Unfiltered legacy discovery hit a startup ANR. See the guide for the explicit class command. No store submission.
 
 147 automated tests, lint, formatting and cleanup passed. The guide CSV test validates both selected dates and all four bank names on the same synthetic layout.
+
+## 29 December 2026 — Private device builds
+
+Provide Expo's development launcher and an independently signed offline-bundled Android trial for phone testing. Use a dedicated package, separate data and a locally generated private testing key for the latter. Never share this key or use it for production. A separate build flag keeps SMS permission out of ordinary release builds. No Play upload or remote build. The test account must still sign in online.
+
+The local npm run android:trial command built and verified WDM-Trial.apk with the dedicated trial identity. The first build had been interrupted by a concurrent npm ci, then recovered with a clean locked install. Android SDK aapt and apksigner verified the package, label, signature and receive-only SMS permission. The normal release manifest generated without the trial property had no SMS receiver. On emulator-5554 API 37, WDM Trial launched to sign-in independently, with SMS permission off. Expo dev-client connected to Metro and reopened the existing Home session. 150 Node tests, five Android tests, lint, cleanup and formatting passed. See [phone testing](../qa/phone-trial.md). Live sender formats, signed-in trial delivery and OEM restrictions remain unverified. No OTP requested or phone data accessed.

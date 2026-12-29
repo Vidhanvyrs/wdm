@@ -32,7 +32,9 @@ npm run android
 
 ## D. Android SMS experiment
 
-Use only an emulator. These synthetic messages do not exercise real banks. With QA SBI selected, open Home → Test SMS. Decline, verify a clear status and check manual entry remains available. Enable again and grant SMS access. If Android stops prompting, use App info → Permissions → SMS. Run from Terminal with the SDK platform-tools directory on PATH. Substitute the actual emulator serial.
+For the separate WDM Trial APK, use the [phone guide](phone-trial.md). This section is for the Expo development build.
+
+Use only an emulator. These synthetic messages do not exercise real banks. With QA SBI selected, open Home → SMS detection. Decline, verify a clear status and check manual entry remains available. Enable again and grant SMS access. If Android stops prompting, use App info → Permissions → SMS. Run from Terminal with the SDK platform-tools directory on PATH. Substitute the actual emulator serial.
 
 ~~~sh
 adb devices

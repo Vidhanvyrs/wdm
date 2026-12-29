@@ -2,6 +2,8 @@
   "name": "wdm-workspace",
   "private": true,
   "scripts": {
+    "android:trial": "node scripts/android.mjs --trial",
+    "android:dev": "npm --prefix frontend start -- --dev-client --port 8082",
     "start": "npm --prefix frontend start",
     "android": "npm --prefix frontend run android",
     "check": "node scripts/check-cleanup.mjs && npm --prefix frontend run lint",
